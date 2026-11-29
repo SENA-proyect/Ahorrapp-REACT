@@ -44,6 +44,7 @@ const Dependientes = () => {
   const { revisarAhora } = useNotificaciones()
 
   const [dependientes, setDependientes] = useState([])
+  const [estadoCarga, setEstadoCarga] = useState('cargando')
   const [mostrarModal, setMostrarModal] = useState(false)
   const [mostrarInfo, setMostrarInfo] = useState(false)
   const [editandoId,   setEditandoId]   = useState(null)
@@ -53,9 +54,19 @@ const Dependientes = () => {
 
   useEffect(() => {
     fetch(`${API_URL}/dependientes`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
-      .then(res => res.json())
-      .then(data => setDependientes(Array.isArray(data) ? data : []))
-      .catch(err => console.error('Error cargando dependientes:', err))
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
+      .then(data => {
+        if (!Array.isArray(data)) throw new Error('La respuesta no contiene una lista')
+        setDependientes(data)
+        setEstadoCarga('completa')
+      })
+      .catch(err => {
+        console.error('Error cargando dependientes:', err)
+        setEstadoCarga('error')
+      })
   }, [])
 
   const handleChange = e => setFormDatos(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -90,19 +101,22 @@ const Dependientes = () => {
     try {
       if (editandoId) {
         const res = await fetch(`${API_URL}/dependientes/${editandoId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) })
-        if (res.ok) {
-          mostrarToast('Dependiente actualizado correctamente')
-          setDependientes(dependientes.map(d => d.id_dependientes === editandoId ? { ...payload, id_dependientes: editandoId } : d))
+        if (!res.ok) {
+          const data = await res.json()
+          alert(data.error || 'Error al actualizar')
+          return
         }
-        else { const data = await res.json(); alert(data.error || 'Error al actualizar') }
+        mostrarToast('Dependiente actualizado correctamente')
+        setDependientes(prev => prev.map(d => d.id_dependientes === editandoId ? { ...payload, id_dependientes: editandoId } : d))
       } else {
         const res = await fetch(`${API_URL}/dependientes`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) })
         const data = await res.json()
-        if (res.ok) {
-          mostrarToast('Dependiente registrado correctamente')
-          setDependientes([...dependientes, { ...payload, id_dependientes: data.id_dependientes }])
+        if (!res.ok) {
+          alert(data.error || 'Error al guardar')
+          return
         }
-        else alert(data.error || 'Error al guardar')
+        mostrarToast('Dependiente registrado correctamente')
+        setDependientes(prev => [...prev, { ...payload, id_dependientes: data.id_dependientes }])
       }
       cerrarModal()
     } catch (error) {
@@ -173,7 +187,7 @@ const Dependientes = () => {
             <p className="text-xs font-bold uppercase tracking-widest text-[#818cf8] mb-1">
               👩‍👧‍👦 Total Dependientes
             </p>
-            <p className="text-4xl font-black text-white">{dependientes.length}</p>
+            <p className="text-4xl font-black text-white">{estadoCarga === 'completa' ? dependientes.length : '—'}</p>
           </div>
           <button
             onClick={abrirModal}
@@ -191,11 +205,18 @@ const Dependientes = () => {
             <h3 className="text-base font-extrabold text-[#fbbf24]">📋 Módulo de Dependientes</h3>
           </div>
 
-          {dependientes.length === 0 ? (
+          {estadoCarga === 'cargando' && (
+            <p role="status" className="text-sm text-zinc-400">Cargando dependientes…</p>
+          )}
+          {estadoCarga === 'error' && (
+            <p role="alert" className="text-sm text-red-400">No se pudieron cargar los dependientes.</p>
+          )}
+          {estadoCarga === 'completa' && dependientes.length === 0 && (
             <p className="text-zinc-500 italic text-sm">
               No hay dependientes registrados. Agrega tu primer dependiente para comenzar.
             </p>
-          ) : (
+          )}
+          {dependientes.length > 0 && (
             <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
               {dependientes.map(dep => (
                 <div key={dep.id_dependientes}
