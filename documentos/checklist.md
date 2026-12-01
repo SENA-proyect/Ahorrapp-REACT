@@ -8,12 +8,13 @@
 | Diagramas del sistema | Juan Medina | FINALIZADO |
 | Politicas de seguridad | Juan Medina | FINALIZADO |
 | Normalizacion | Juan Medina  | FINALIZADO  |
+| Documentacion JEST UNIFICADO | Juan Medina | En desarrollo (necesito el trabajo de manuel) |
 | | | |
 | Diagrama relacional | Manuel Guevara | FINALIZADO |
 | Diagrama casos de uso | Manuel Guevara | FINALIZADO |
 | Casos de uso extendido | Manuel Guevara | FINALIZADO |
 | Diagrama de clases | Manuel Guevara | FINALIZADO |
-| Terminos y condiciones | Manuel Guevara | En desarrollo |
+| Terminos y condiciones | Manuel Guevara | FINALIZADO |
 | Manual de usuario UNIFICADO | Manuel Guevara | En desarrollo |
 | | | |
 | Diagrama entidad relacion | David Barrera | FINALIZADO |
@@ -23,11 +24,12 @@
 | Manual de capacitacion | David Barrera | En desarrollo |
 | | | |
 | Diagrama de despliegue | Santiago Hurtado | FINALIZADO |
-| Levantamiento de informacion | Santiago Hurtado | En desarrollo |
+| Levantamiento de informacion | Santiago Hurtado | FINALIZADO |
 | Analisis del problema | Santiago Hurtado | FINALIZADO |
 | Arquitectura Tecnica | Santiago Hurtado | FINALIZADO |
-| Plan de instalacion | Santiago Hurtado | En desarrollo |
-| Manual de instalacion | Santiago Hurtado | PENDIENTE a correcciones |
+| Plan de instalacion | Santiago Hurtado | FINALIZADO |
+| Manual de instalacion | Santiago Hurtado | En desarrollo |
+| Pruebas y correcciones correspondientes SONARQUBE | Santiago Hurtado | Pendiente |
 
 
 <hr>
@@ -38,5 +40,5 @@
 | Manual de admin | ... | **Santiago, Manuel** |
 | Manual de superadmin | ... | **Santiago, Manuel** |
 | Pruebas jest (codigo) | Juan, Santiago, David | **Manuel** |
-| Pruebas jest documentadas | Juan | **Santiago, Manuel, David** |
+| Pruebas jest documentadas | Juan, Santiago, David | **Manuel** |
 | Errores DOCUMENTADOS (jest) | ... | **Santiago, Manuel, David, Juan** |
