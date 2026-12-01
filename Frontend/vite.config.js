@@ -44,7 +44,7 @@ export default defineConfig({
       : undefined,
     proxy: {
       "/api": {
-        target: "https://ahorrapp-react-pkj9.onrender.com",
+        target: "https://ahorrapp-react.onrender.com",
         changeOrigin: true,
         secure: false,
       },
