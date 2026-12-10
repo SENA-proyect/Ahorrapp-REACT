@@ -138,7 +138,6 @@ export default function ModulosGastos() {
           <h2 className="text-xl sm:text-2xl font-extrabold text-white">{usuario?.nombre || 'Usuario'} <span>👋</span></h2>
         </div>
 
-        {/* Stat card */}
         <article className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-8 py-5 sm:py-6 rounded-2xl border border-white/10"
           style={{ background: 'radial-gradient(ellipse at left, rgba(239,68,68,0.35), rgba(220,38,38,0.04))' }}>
           <div>
@@ -153,7 +152,6 @@ export default function ModulosGastos() {
           </button>
         </article>
 
-        {/* Tabla */}
         <section className="w-full rounded-2xl border border-white/10 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
           style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)' }}>
 
@@ -177,7 +175,6 @@ export default function ModulosGastos() {
               </div>
             ) : (
               <>
-                {/* Mobile cards */}
                 <div className="flex flex-col gap-3 md:hidden">
                   {gastos.map(g => (
                     <article key={g.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
@@ -200,7 +197,6 @@ export default function ModulosGastos() {
                   ))}
                 </div>
 
-                {/* Desktop table */}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full min-w-[850px] border-collapse text-left">
                     <thead>
@@ -239,7 +235,6 @@ export default function ModulosGastos() {
         <p>© <strong className="text-amber-400">2026 Ahorrapp</strong>. Todos los derechos reservados.</p>
       </footer>
 
-      {/* Modal Editar */}
       {modalEditar && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[460px] rounded-[20px] p-7 border border-white/[0.12] shadow-[0_24px_60px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto"
@@ -247,14 +242,15 @@ export default function ModulosGastos() {
             <h4 className="text-lg font-extrabold text-red-400 mb-1">✏️ Editar Gasto</h4>
             <p className="text-xs text-zinc-500 mb-2">Modifica los campos que necesites y guarda.</p>
 
-            <label className={labelCls}>Monto *</label>
-            <input className={inputCls} type="number" name="monto" min="50" step="0.01" value={modalEditar.monto} onChange={handleChange} />
+            <label htmlFor="edit-gasto-monto" className={labelCls}>Monto *</label>
+            <input id="edit-gasto-monto" className={inputCls} type="number" name="monto" min="50" step="0.01" value={modalEditar.monto} onChange={handleChange} />
 
-            <label className={labelCls}>Descripción</label>
-            <input className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
+            <label htmlFor="edit-gasto-desc" className={labelCls}>Descripción</label>
+            <input id="edit-gasto-desc" className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
 
-            <label className={labelCls}>Categoría</label>
+            <label htmlFor="edit-gasto-categoria" className={labelCls}>Categoría</label>
             <select
+              id="edit-gasto-categoria"
               className={selectCls}
               style={{ colorScheme: 'dark' }}
               name="id_categoria"
@@ -269,8 +265,9 @@ export default function ModulosGastos() {
               ))}
             </select>
 
-            <label className={labelCls}>Dependiente</label>
+            <label htmlFor="edit-gasto-dep" className={labelCls}>Dependiente</label>
             <select
+              id="edit-gasto-dep"
               className={selectCls}
               style={{ colorScheme: 'dark' }}
               name="id_dependientes"
@@ -285,8 +282,8 @@ export default function ModulosGastos() {
               ))}
             </select> 
 
-            <label className={labelCls}>Fecha</label>
-            <input className={inputCls} type="date" name="fecha_registro" max={hoyISO()} value={modalEditar.fecha_registro} onChange={handleChange} />
+            <label htmlFor="edit-gasto-fecha" className={labelCls}>Fecha</label>
+            <input id="edit-gasto-fecha" className={inputCls} type="date" name="fecha_registro" max={hoyISO()} value={modalEditar.fecha_registro} onChange={handleChange} />
 
             {errorModal && <p className="mt-3 p-[10px_14px] rounded-[10px] bg-red-400/[0.12] border border-red-400/35 text-red-400 text-[0.8rem] font-semibold">{errorModal}</p>}
 
@@ -301,7 +298,6 @@ export default function ModulosGastos() {
         </div>
       )}
 
-      {/* Modal Eliminar */}
       {confirmarId && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[380px] rounded-[20px] p-7 border border-red-400/25 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"

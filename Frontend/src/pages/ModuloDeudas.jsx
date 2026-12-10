@@ -10,7 +10,6 @@ import { validarMonto, validarLongitud, validarCuotas, primerError, LIMITES } fr
 // const API = 'http://localhost:3000/api/movimientos'
 const API = 'https://ahorrapp-react.onrender.com/api/movimientos'
 
-
 const fmt = (n) => `$${Math.round(Number(n)).toLocaleString('es-CO', { maximumFractionDigits: 0 })}`
 const fmtFecha = (f) => {
   if (!f) return '—'
@@ -139,11 +138,11 @@ export default function ModuloDeudas() {
     const ct = modalEditar.cuotas_total ? Number(modalEditar.cuotas_total) : null
     if (ct !== null && cp > ct) return setErrorModal('Las cuotas pagadas no pueden superar el total')
 
-    // Si hay cuotas_total definido, el estado se deriva de las cuotas (fuente de verdad),
-    // ignorando lo que diga el select manual de Estado.
-    const estadoFinal = ct !== null
+    // Si hay cuotas_total definido, el estado se deriva de las cuotas (fuente de verdad).
+    // Pago único: 1 cuota pagada = pagada.
+      const estadoFinal = ct !== null
       ? (cp >= ct ? 'pagada' : 'pendiente')
-      : (cp >= 1 ? 'pagada' : modalEditar.estado) // pago único: 1 cuota pagada = pagada
+      : (cp >= 1 ? 'pagada' : modalEditar.estado)
 
     setGuardando(true)
     const token = localStorage.getItem('token')
@@ -174,11 +173,12 @@ export default function ModuloDeudas() {
 
   const hacerAbono = async () => {
     setErrorModal(null)
-    const cuotas = parseInt(cuotasAbono)
+    const cuotas = Number.parseInt(cuotasAbono, 10)
     if (!cuotas || cuotas < 1) return setErrorModal('El número de cuotas debe ser al menos 1')
-    // Pago único (sin cuotas_total) equivale a 1 cuota. Mismo mensaje que el móvil y el backend.
+    
     const pendientesAbono = (modalAbonar.cuotas_total ?? 1) - (modalAbonar.cuotas_pagadas ?? 0)
     if (cuotas > pendientesAbono) return setErrorModal(`Quedan ${pendientesAbono} cuota(s) por pagar.`)
+    
     setAbonando(true)
     try {
       const data = await abonarDeuda(modalAbonar.id, cuotas)
@@ -277,7 +277,6 @@ export default function ModuloDeudas() {
           <h2 className="text-xl sm:text-2xl font-extrabold text-white">{usuario?.nombre || 'Usuario'} <span>👋</span></h2>
         </div>
 
-        {/* Stat card */}
         <article className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-8 py-5 sm:py-6 rounded-2xl border border-white/10"
           style={{ background: 'radial-gradient(ellipse at left, rgba(168,85,247,0.35), rgba(147,51,234,0.04))' }}>
           <div className="flex flex-col gap-2">
@@ -301,7 +300,6 @@ export default function ModuloDeudas() {
           </button>
         </article>
 
-        {/* Deudas pendientes */}
         <section className="w-full rounded-2xl border border-white/10 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
           style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)' }}>
           <div className="flex items-center justify-between px-5 sm:px-7 py-4 sm:py-5 border-b border-white/[0.08]">
@@ -332,7 +330,6 @@ export default function ModuloDeudas() {
           </div>
         </section>
 
-        {/* Deudas pagadas (colapsable) */}
         {pagadas.length > 0 && (
           <section className="w-full rounded-2xl border border-white/10 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
             style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)' }}>
@@ -363,7 +360,6 @@ export default function ModuloDeudas() {
         <p>© <strong className="text-amber-400">2026 Ahorrapp</strong>. Todos los derechos reservados.</p>
       </footer>
 
-      {/* Modal Abonar */}
       {modalAbonar && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[420px] rounded-[20px] p-7 border border-purple-400/20 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
@@ -374,8 +370,8 @@ export default function ModuloDeudas() {
               ? <div className="mb-4"><BarraCuotas monto={modalAbonar.monto} cuotas_pagadas={modalAbonar.cuotas_pagadas} cuotas_total={modalAbonar.cuotas_total} /></div>
               : <p className="text-xs text-zinc-500 mb-4">Pago único — {fmt(modalAbonar.monto)}</p>
             }
-            <label className={labelCls}>Número de cuotas a pagar *</label>
-            <input className={inputCls} type="number" min="1" step="1" placeholder="1"
+            <label htmlFor="cuotas-abono" className={labelCls}>Número de cuotas a pagar *</label>
+            <input id="cuotas-abono" className={inputCls} type="number" min="1" step="1" placeholder="1"
               value={cuotasAbono} onChange={e => setCuotasAbono(e.target.value)} />
             {modalAbonar.cuotas_total && Number(cuotasAbono) > 0 && (
               <p className="mt-2 text-xs text-zinc-400">Monto a registrar: <span className="text-purple-400 font-bold">{fmt(costoPorCuota(modalAbonar.monto, modalAbonar.cuotas_total) * Number(cuotasAbono))}</span></p>
@@ -392,7 +388,6 @@ export default function ModuloDeudas() {
         </div>
       )}
 
-      {/* Modal Editar */}
       {modalEditar && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[480px] rounded-[20px] p-7 border border-white/[0.12] shadow-[0_24px_60px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto"
@@ -400,14 +395,15 @@ export default function ModuloDeudas() {
             <h4 className="text-lg font-extrabold text-amber-400 mb-1">✏️ Editar Deuda</h4>
             <p className="text-xs text-zinc-500 mb-2">Modifica los campos que necesites y guarda.</p>
 
-            <label className={labelCls}>Fuente *</label>
-            <input className={inputCls} type="text" name="fuente" maxLength={LIMITES.fuente} placeholder="Ej: Banco, Tarjeta..." value={modalEditar.fuente} onChange={handleChange} />
+            <label htmlFor="edit-fuente" className={labelCls}>Fuente *</label>
+            <input id="edit-fuente" className={inputCls} type="text" name="fuente" maxLength={LIMITES.fuente} placeholder="Ej: Banco, Tarjeta..." value={modalEditar.fuente} onChange={handleChange} />
 
-            <label className={labelCls}>Monto *</label>
-            <input className={inputCls} type="number" name="monto" min="0.01" step="0.01" value={modalEditar.monto} onChange={handleChange} />
+            <label htmlFor="edit-monto" className={labelCls}>Monto *</label>
+            <input id="edit-monto" className={inputCls} type="number" name="monto" min="0.01" step="0.01" value={modalEditar.monto} onChange={handleChange} />
 
-            <label className={labelCls}>Categoría</label>
+            <label htmlFor="edit-categoria" className={labelCls}>Categoría</label>
             <select
+              id="edit-categoria"
               className={selectCls}
               style={{ colorScheme: 'dark' }}
               name="id_categoria"
@@ -422,32 +418,20 @@ export default function ModuloDeudas() {
               ))}
             </select>
 
-            <label className={labelCls}>Descripción</label>
-            <input className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
+            <label htmlFor="edit-descripcion" className={labelCls}>Descripción</label>
+            <input id="edit-descripcion" className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
 
-            {/* <label className={labelCls}>Estado</label>
-            <select
-              className={selectCls}
-              style={{ colorScheme: 'dark' }}
-              name="estado"
-              value={modalEditar.estado}
-              onChange={handleChange}
-            >
-              <option value="pendiente" style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>Pendiente</option>
-              <option value="pagada" style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>Pagada</option>
-            </select> */}
+            <label htmlFor="edit-cuotas-pagadas" className={labelCls}>Cuotas pagadas</label>
+            <input id="edit-cuotas-pagadas" className={inputCls} type="number" name="cuotas_pagadas" min="0" step="1" value={modalEditar.cuotas_pagadas} onChange={handleChange} />
 
-            <label className={labelCls}>Cuotas pagadas</label>
-            <input className={inputCls} type="number" name="cuotas_pagadas" min="0" step="1" value={modalEditar.cuotas_pagadas} onChange={handleChange} />
+            <label htmlFor="edit-cuotas-total" className={labelCls}>Total de cuotas</label>
+            <input id="edit-cuotas-total" className={inputCls} type="number" name="cuotas_total" min="1" step="1" placeholder="Vacío si es pago único" value={modalEditar.cuotas_total} onChange={handleChange} />
 
-            <label className={labelCls}>Total de cuotas</label>
-            <input className={inputCls} type="number" name="cuotas_total" min="1" step="1" placeholder="Vacío si es pago único" value={modalEditar.cuotas_total} onChange={handleChange} />
+            <label htmlFor="edit-fecha-inicio" className={labelCls}>Fecha de inicio</label>
+            <input id="edit-fecha-inicio" className={inputCls} type="date" name="fecha_inicio" value={modalEditar.fecha_inicio} onChange={handleChange} />
 
-            <label className={labelCls}>Fecha de inicio</label>
-            <input className={inputCls} type="date" name="fecha_inicio" value={modalEditar.fecha_inicio} onChange={handleChange} />
-
-            <label className={labelCls}>Fecha de fin</label>
-            <input className={inputCls} type="date" name="fecha_fin" value={modalEditar.fecha_fin} onChange={handleChange} />
+            <label htmlFor="edit-fecha-fin" className={labelCls}>Fecha de fin</label>
+            <input id="edit-fecha-fin" className={inputCls} type="date" name="fecha_fin" value={modalEditar.fecha_fin} onChange={handleChange} />
 
             {errorModal && <p className="mt-3 p-[10px_14px] rounded-[10px] bg-red-400/[0.12] border border-red-400/35 text-red-400 text-[0.8rem] font-semibold">{errorModal}</p>}
             <div className="mt-6 flex justify-end gap-2.5">
@@ -461,7 +445,6 @@ export default function ModuloDeudas() {
         </div>
       )}
 
-      {/* Modal Eliminar */}
       {confirmarId && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[380px] rounded-[20px] p-7 border border-red-400/25 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"

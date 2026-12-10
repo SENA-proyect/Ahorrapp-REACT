@@ -56,16 +56,16 @@ export default function ModuloImprevistos() {
 
   const total = useMemo(() => imprevistos.reduce((a, i) => a + Number(i.monto || 0), 0), [imprevistos])
 
-const abrirEditar = (i) => {
-  setErrorModal(null)
-  setModalEditar({
-    id: i.id, monto: String(i.monto),
-    causa: i.causa || '',
-    fecha_registro: i.fecha ? i.fecha.slice(0, 10) : '',
-    id_categoria: i.id_categoria || '',
-    id_dependientes: i.id_dependientes || '',
-  })
-}
+  const abrirEditar = (i) => {
+    setErrorModal(null)
+    setModalEditar({
+      id: i.id, monto: String(i.monto),
+      causa: i.causa || '',
+      fecha_registro: i.fecha ? i.fecha.slice(0, 10) : '',
+      id_categoria: i.id_categoria || '',
+      id_dependientes: i.id_dependientes || '',
+    })
+  }
 
   const handleChange = (e) => setModalEditar(p => ({ ...p, [e.target.name]: e.target.value }))
 
@@ -139,7 +139,6 @@ const abrirEditar = (i) => {
           <h2 className="text-xl sm:text-2xl font-extrabold text-white">{usuario?.nombre || 'Usuario'} <span>👋</span></h2>
         </div>
 
-        {/* Stat card */}
         <article className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-8 py-5 sm:py-6 rounded-2xl border border-white/10"
           style={{ background: 'radial-gradient(ellipse at left, rgba(251,146,60,0.35), rgba(249,115,22,0.04))' }}>
           <div>
@@ -154,7 +153,6 @@ const abrirEditar = (i) => {
           </button>
         </article>
 
-        {/* Tabla */}
         <section className="w-full rounded-2xl border border-white/10 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
           style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)' }}>
 
@@ -178,7 +176,6 @@ const abrirEditar = (i) => {
               </div>
             ) : (
               <>
-                {/* Mobile cards */}
                 <div className="flex flex-col gap-3 md:hidden">
                   {imprevistos.map(i => (
                     <article key={i.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
@@ -201,7 +198,6 @@ const abrirEditar = (i) => {
                   ))}
                 </div>
 
-                {/* Desktop table */}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full min-w-[800px] border-collapse text-left">
                     <thead>
@@ -240,7 +236,6 @@ const abrirEditar = (i) => {
         <p>© <strong className="text-amber-400">2026 Ahorrapp</strong>. Todos los derechos reservados.</p>
       </footer>
 
-      {/* Modal Editar */}
       {modalEditar && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[460px] rounded-[20px] p-7 border border-white/[0.12] shadow-[0_24px_60px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto"
@@ -248,14 +243,15 @@ const abrirEditar = (i) => {
             <h4 className="text-lg font-extrabold text-orange-400 mb-1">✏️ Editar Imprevisto</h4>
             <p className="text-xs text-zinc-500 mb-2">Modifica los campos que necesites y guarda.</p>
 
-            <label className={labelCls}>Monto *</label>
-            <input className={inputCls} type="number" name="monto" min="0.01" step="0.01" value={modalEditar.monto} onChange={handleChange} />
+            <label htmlFor="edit-monto" className={labelCls}>Monto *</label>
+            <input id="edit-monto" className={inputCls} type="number" name="monto" min="0.01" step="0.01" value={modalEditar.monto} onChange={handleChange} />
 
-            <label className={labelCls}>Causa</label>
-            <input className={inputCls} type="text" name="causa" maxLength={LIMITES.causa} placeholder="Ej: Reparación, Emergencia médica..." value={modalEditar.causa} onChange={handleChange} />
+            <label htmlFor="edit-causa" className={labelCls}>Causa</label>
+            <input id="edit-causa" className={inputCls} type="text" name="causa" maxLength={LIMITES.causa} placeholder="Ej: Reparación, Emergencia médica..." value={modalEditar.causa} onChange={handleChange} />
 
-            <label className={labelCls}>Categoría</label>
+            <label htmlFor="edit-categoria" className={labelCls}>Categoría</label>
             <select
+              id="edit-categoria"
               className={selectCls}
               style={{ colorScheme: 'dark' }}
               name="id_categoria"
@@ -270,8 +266,9 @@ const abrirEditar = (i) => {
               ))}
             </select>
 
-            <label className={labelCls}>Dependiente</label>
+            <label htmlFor="edit-dependiente" className={labelCls}>Dependiente</label>
             <select
+              id="edit-dependiente"
               className={selectCls}
               style={{ colorScheme: 'dark' }}
               name="id_dependientes"
@@ -286,9 +283,8 @@ const abrirEditar = (i) => {
               ))}
             </select> 
           
-
-            <label className={labelCls}>Fecha</label>
-            <input className={inputCls} type="date" name="fecha_registro" max={hoyISO()} value={modalEditar.fecha_registro} onChange={handleChange} />
+            <label htmlFor="edit-fecha" className={labelCls}>Fecha</label>
+            <input id="edit-fecha" className={inputCls} type="date" name="fecha_registro" max={hoyISO()} value={modalEditar.fecha_registro} onChange={handleChange} />
 
             {errorModal && <p className="mt-3 p-[10px_14px] rounded-[10px] bg-red-400/[0.12] border border-red-400/35 text-red-400 text-[0.8rem] font-semibold">{errorModal}</p>}
 
@@ -303,7 +299,6 @@ const abrirEditar = (i) => {
         </div>
       )}
 
-      {/* Modal Eliminar */}
       {confirmarId && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[380px] rounded-[20px] p-7 border border-red-400/25 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"

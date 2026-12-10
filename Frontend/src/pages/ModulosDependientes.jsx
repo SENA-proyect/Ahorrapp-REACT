@@ -17,12 +17,9 @@ try {
 const PESO_LABELS = { 1: 'Muy bajo', 2: 'Bajo', 3: 'Medio', 4: 'Alto', 5: 'Muy alto' }
 const RELACIONES  = ['Hijo', 'Hija', 'Hermano', 'Hermana', 'Padre', 'Madre', 'Abuelo', 'Abuela', 'Otro']
 
-// Reglas de validación del formulario de dependientes.
-// Deben coincidir (o ser más estrictas) con las validaciones del backend.
 const NOMBRE_MAX_LENGTH = 80
 const OCUPACION_MAX_LENGTH = 80
 const PESO_VALORES_VALIDOS = [1, 2, 3, 4, 5]
-// Fecha máxima permitida: hoy (un dependiente no puede haber nacido en el futuro)
 const HOY_ISO = (() => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -48,7 +45,6 @@ const Dependientes = () => {
   const [mostrarInfo, setMostrarInfo] = useState(false)
   const [editandoId,   setEditandoId]   = useState(null)
   const [formDatos,    setFormDatos]    = useState(FORM_VACIO)
-  // evita doble envío del formulario (doble clic / doble submit)
   const [guardando, setGuardando] = useState(false)
 
   useEffect(() => {
@@ -65,7 +61,7 @@ const Dependientes = () => {
 
     const nombre = formDatos.Nombre.trim()
     const ocupacion = formDatos.Ocupacion.trim()
-    const peso = parseInt(formDatos.Peso_economico)
+    const peso = Number.parseInt(formDatos.Peso_economico, 10)
 
     if (!nombre) return alert('El nombre es obligatorio')
     if (nombre.length > NOMBRE_MAX_LENGTH) {
@@ -82,7 +78,7 @@ const Dependientes = () => {
     if (!PESO_VALORES_VALIDOS.includes(peso)) {
       return alert('El peso económico no es válido')
     }
-    if (guardando) return // evita doble envío si ya hay una petición en curso
+    if (guardando) return
 
     const payload = { ...formDatos, Nombre: nombre, Ocupacion: ocupacion, Peso_economico: peso, Fecha_nacimiento: formDatos.Fecha_nacimiento || null }
 
@@ -139,7 +135,6 @@ const Dependientes = () => {
     <div className="min-h-screen w-full flex flex-col text-white overflow-x-hidden"
       style={{ background: 'radial-gradient(ellipse at 30% 20%, #1e3a5f 10%, #0f172a 60%, #1a0f2e 100%)' }}>
 
-      {/* HEADER */}
       <HeaderModulos section="dependientes" />
 
       <button
@@ -156,17 +151,13 @@ const Dependientes = () => {
       <hr className="my-1 border-none h-px"
         style={{ background: 'linear-gradient(to right, transparent, #fbbf24, transparent)' }} />
 
-      {/* MAIN */}
       <main className="flex-1 flex flex-col w-full max-w-[1400px] mx-auto px-8 py-8 gap-6">
 
-        {/* Bienvenida */}
         <div>
           <p className="text-[#a1a1aa] text-sm">Bienvenido de vuelta</p>
-
           <h2 className="text-xl sm:text-2xl font-extrabold text-white">{usuario?.nombre || 'Usuario'} <span>👋</span></h2>
         </div>
 
-        {/* Stat + botón */}
         <article className="flex items-center justify-between px-8 py-6 rounded-2xl border border-white/10"
           style={{ background: 'radial-gradient(ellipse at left, rgba(99,102,241,0.35), rgba(79,70,229,0.04))' }}>
           <div>
@@ -183,7 +174,6 @@ const Dependientes = () => {
           </button>
         </article>
 
-        {/* Cards */}
         <section className="w-full rounded-2xl border border-white/10 p-6 shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
           style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)' }}>
 
@@ -242,12 +232,10 @@ const Dependientes = () => {
         </section>
       </main>
 
-      {/* FOOTER */}
       <footer className="w-full py-6 text-center text-zinc-700 text-[0.7rem] font-mono">
         <p>© <strong className="text-[#fbbf24]">2026 Ahorrapp</strong>. Todos los derechos reservados.</p>
       </footer>
 
-      {/* MODAL */}
       {mostrarModal && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[480px] rounded-[20px] p-7 border border-white/[0.12] shadow-[0_24px_60px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto"
@@ -257,28 +245,25 @@ const Dependientes = () => {
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-1">
 
-              <label className={labelCls}>Nombre *</label>
-              <input className={inputCls} type="text" name="Nombre" value={formDatos.Nombre} onChange={handleChange} required maxLength={NOMBRE_MAX_LENGTH} disabled={guardando} placeholder="Nombre del dependiente" />
+              <label htmlFor="dep-nombre" className={labelCls}>Nombre *</label>
+              <input id="dep-nombre" className={inputCls} type="text" name="Nombre" value={formDatos.Nombre} onChange={handleChange} required maxLength={NOMBRE_MAX_LENGTH} disabled={guardando} placeholder="Nombre del dependiente" />
 
-
-              <label className={labelCls}>Relación *</label>
-              <select className={`${selectCls} [&>option]:bg-zinc-800`} style={{ colorScheme: 'dark' }} name="Relacion" value={formDatos.Relacion} onChange={handleChange} required disabled={guardando}>
+              <label htmlFor="dep-relacion" className={labelCls}>Relación *</label>
+              <select id="dep-relacion" className={`${selectCls} [&>option]:bg-zinc-800`} style={{ colorScheme: 'dark' }} name="Relacion" value={formDatos.Relacion} onChange={handleChange} required disabled={guardando}>
                 <option value="" className="text-zinc-500">Selecciona una relación</option>
                 {RELACIONES.map(r => (
                   <option key={r} value={r}>{r}</option>
                 ))}
               </select>
               
+              <label htmlFor="dep-ocupacion" className={labelCls}>Ocupación</label>
+              <input id="dep-ocupacion" className={inputCls} type="text" name="Ocupacion" value={formDatos.Ocupacion} onChange={handleChange} maxLength={OCUPACION_MAX_LENGTH} disabled={guardando} placeholder="Ocupación del dependiente" />
 
-              <label className={labelCls}>Ocupación</label>
-              <input className={inputCls} type="text" name="Ocupacion" value={formDatos.Ocupacion} onChange={handleChange} maxLength={OCUPACION_MAX_LENGTH} disabled={guardando} placeholder="Ocupación del dependiente" />
+              <label htmlFor="dep-fecha" className={labelCls}>Fecha de Nacimiento *</label>
+              <input id="dep-fecha" className={inputCls} type="date" name="Fecha_nacimiento" value={formDatos.Fecha_nacimiento} onChange={handleChange} required max={HOY_ISO} disabled={guardando} />
 
-              <label className={labelCls}>Fecha de Nacimiento *</label>
-              <input className={inputCls} type="date" name="Fecha_nacimiento" value={formDatos.Fecha_nacimiento} onChange={handleChange} required max={HOY_ISO} disabled={guardando} />
-
-              <label className={labelCls}>Peso Económico</label>
-              {/* <select className= name="Relacion" value={formDatos.Relacion} onChange={handleChange} required disabled={guardando}> */}
-              <select className={`${selectCls} [&>option]:bg-zinc-800`} style={{ colorScheme: 'dark' }} name="Peso_economico" value={formDatos.Peso_economico} onChange={handleChange} required disabled={guardando}>
+              <label htmlFor="dep-peso" className={labelCls}>Peso Económico</label>
+              <select id="dep-peso" className={`${selectCls} [&>option]:bg-zinc-800`} style={{ colorScheme: 'dark' }} name="Peso_economico" value={formDatos.Peso_economico} onChange={handleChange} required disabled={guardando}>
                 {PESO_VALORES_VALIDOS.map(p => (
                   <option key={p} value={p}>{p} - {PESO_LABELS[p]}</option>
                 ))}

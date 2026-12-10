@@ -237,33 +237,34 @@ export default function ModuloIngresos() {
             <h4 className="text-lg font-extrabold text-emerald-400 mb-1">✏️ Editar Ingreso</h4>
             <p className="text-xs text-zinc-500 mb-2">Modifica los campos que necesites y guarda.</p>
 
-            <label className={labelCls}>Monto *</label>
-            <input className={inputCls} type="number" name="monto" min="0.01" step="0.01" value={modalEditar.monto} onChange={handleChange} />
+            <label htmlFor="edit-monto" className={labelCls}>Monto *</label>
+            <input id="edit-monto" className={inputCls} type="number" name="monto" min="0.01" step="0.01" value={modalEditar.monto} onChange={handleChange} />
 
-            <label className={labelCls}>Fuente</label>
-            <input className={inputCls} type="text" name="fuente" maxLength={LIMITES.fuente} placeholder="Ej: Salario, Freelance..." value={modalEditar.fuente} onChange={handleChange} />
+            <label htmlFor="edit-fuente" className={labelCls}>Fuente</label>
+            <input id="edit-fuente" className={inputCls} type="text" name="fuente" maxLength={LIMITES.fuente} placeholder="Ej: Salario, Freelance..." value={modalEditar.fuente} onChange={handleChange} />
 
-            <label className={labelCls}>Categoría</label>
-            <select
-              className={selectCls}
-              style={{ colorScheme: 'dark' }}
-              name="id_categoria"
-              value={modalEditar.id_categoria}
-              onChange={handleChange}
-            >
-              <option value="" style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>Sin categoría</option>
-              {categorias.filter(c => c.activa == 1).map(c => (
-                <option key={c.id} value={c.id} style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>
-                  {c.nombre}
-                </option>
-              ))}
-            </select>
+            <label htmlFor="edit-categoria" className={labelCls}>Categoría</label>
+              <select
+                  id="edit-categoria"
+                  className={selectCls}
+                  style={{ colorScheme: 'dark' }}
+                  name="id_categoria"
+                  value={modalEditar.id_categoria}
+                  onChange={handleChange}
+              >
+            <option value="" style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>Sin categoría</option>
+                {categorias.filter(c => c.activa == 1).map(c => (
+            <option key={c.id} value={c.id} style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>
+            {c.nombre}
+            </option>
+                    ))}
+              </select>
 
-            <label className={labelCls}>Descripción</label>
-            <input className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
+            <label htmlFor="edit-descripcion" className={labelCls}>Descripción</label>
+            <input id="edit-descripcion" className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
 
-            <label className={labelCls}>Fecha</label>
-            <input className={inputCls} type="date" name="fecha_registro" max={hoyISO()} value={modalEditar.fecha_registro} onChange={handleChange} />
+            <label htmlFor="edit-fecha" className={labelCls}>Fecha</label>
+            <input id="edit-fecha" className={inputCls} type="date" name="fecha_registro" max={hoyISO()} value={modalEditar.fecha_registro} onChange={handleChange} />
 
             {errorModal && <p className="mt-3 p-[10px_14px] rounded-[10px] bg-red-400/[0.12] border border-red-400/35 text-red-400 text-[0.8rem] font-semibold">{errorModal}</p>}
 

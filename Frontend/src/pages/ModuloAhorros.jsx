@@ -21,7 +21,6 @@ const inputCls = 'mt-1.5 w-full rounded-xl border border-white/15 bg-white/[0.07
 const selectCls = inputCls 
 const labelCls = 'mt-3.5 block text-[0.72rem] font-bold uppercase tracking-[0.06em] text-zinc-400'
 
-// Barra de progreso hacia la meta
 const BarraProgreso = ({ acumulado, meta }) => {
   if (!meta || Number(meta) <= 0) return null
   const pct = Math.min(100, (Number(acumulado) / Number(meta)) * 100)
@@ -104,7 +103,6 @@ export default function ModuloAhorros() {
   const guardar = async () => {
     setErrorModal(null)
     
-    // Validaciones compartidas con el móvil y el backend (utils/validaciones)
     const errCampos = primerError(
       !modalEditar.meta?.trim() ? 'El nombre de la meta es obligatorio' : null,
       validarLongitud(modalEditar.meta, LIMITES.meta, 'El nombre de la meta'),
@@ -115,9 +113,8 @@ export default function ModuloAhorros() {
     )
     if (errCampos) return setErrorModal(errCampos)
     
-    // 2. Optimización: Guardamos el número en una constante para no repetir Number() e isNaN()
     const monto = Number(modalEditar.monto)
-    if (isNaN(monto) || monto <= 0) {
+    if (Number.isNaN(monto) || monto <= 0) {
       return setErrorModal('El monto debe ser mayor a 0')
     }
     
@@ -126,7 +123,6 @@ export default function ModuloAhorros() {
       return setErrorModal(`La meta no puede ser menor a lo ya acumulado (${fmt(montoAcumulado)})`)
     }
     
-    // El flujo de carga está perfecto aquí
     setGuardando(true)
     const token = localStorage.getItem('token')
     
@@ -148,13 +144,10 @@ export default function ModuloAhorros() {
         }),
       })
       
-      // 3. Recomendación UX: Manejar respuestas si el backend no devuelve un JSON válido
       let data = {}
       try {
         data = await res.json()
-      } catch {
-        // Por si el servidor responde un error 500 en texto plano u HTML
-      }
+      } catch {}
       
       if (res.ok) {
         mostrarToast('Ahorro actualizado correctamente')
@@ -171,22 +164,19 @@ export default function ModuloAhorros() {
     }
   }
 
-
   const hacerAbono = async () => {
     setErrorModal(null)
-    const monto = parseFloat(montoAbono)
+    const monto = Number.parseFloat(montoAbono)
     
-    // 1. Corrección: Validar explícitamente si es NaN o menor/igual a cero
-    if (isNaN(monto) || monto <= 0) {
+    if (Number.isNaN(monto) || monto <= 0) {
       return setErrorModal('El monto del abono debe ser mayor a 0')
     }
     
-    // El estado de carga se enciende JUSTO antes de operar y validar con la API
     setAbonando(true)
     
     const cupoDisponible = Number(modalAbonar.monto) - Number(modalAbonar.monto_acumulado)
     if (monto > cupoDisponible) {
-      setAbonando(false) // <-- Corrección: Apagar carga antes del return
+      setAbonando(false)
       return setErrorModal(`El abono no puede superar el cupo disponible (${fmt(cupoDisponible)})`)
     }
     
@@ -203,10 +193,9 @@ export default function ModuloAhorros() {
     } catch { 
       setErrorModal('Error al conectar con el servidor') 
     } finally { 
-      setAbonando(false) // Esto cubre el flujo del try/catch perfectamente
+      setAbonando(false)
     }
   }
-
 
   const eliminar = async () => {
     setEliminando(true)
@@ -237,7 +226,6 @@ export default function ModuloAhorros() {
           <h2 className="text-xl sm:text-2xl font-extrabold text-white">{usuario?.nombre || 'Usuario'} <span>👋</span></h2>
         </div>
 
-        {/* Stat card */}
         <article className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-8 py-5 sm:py-6 rounded-2xl border border-white/10"
           style={{ background: 'radial-gradient(ellipse at left, rgba(245,158,11,0.35), rgba(249,115,22,0.04))' }}>
           <div>
@@ -252,7 +240,6 @@ export default function ModuloAhorros() {
           </button>
         </article>
 
-        {/* Tabla */}
         <section className="w-full rounded-2xl border border-white/10 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
           style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)' }}>
 
@@ -282,7 +269,6 @@ export default function ModuloAhorros() {
               </div>
             ) : (
               <>
-                {/* Mobile cards */}
                 <div className="flex flex-col gap-3 md:hidden">
                   {activos.map(a => (
                     <article key={a.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
@@ -305,7 +291,6 @@ export default function ModuloAhorros() {
                   ))}
                 </div>
 
-                {/* Desktop table */}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full min-w-[900px] border-collapse text-left">
                     <thead>
@@ -346,7 +331,6 @@ export default function ModuloAhorros() {
           </div>
         </section>
 
-        {/* Metas alcanzadas (colapsable) */}
         {completados.length > 0 && (
           <section className="w-full rounded-2xl border border-white/10 overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
             style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)' }}>
@@ -360,7 +344,6 @@ export default function ModuloAhorros() {
             </button>
             {mostrarCompletados && (
               <div className="p-4 sm:p-5">
-                {/* Mobile cards */}
                 <div className="flex flex-col gap-3 md:hidden">
                   {completados.map(a => (
                     <article key={a.id} className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.04] p-4">
@@ -381,7 +364,6 @@ export default function ModuloAhorros() {
                   ))}
                 </div>
 
-                {/* Desktop table */}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full min-w-[900px] border-collapse text-left">
                     <thead>
@@ -426,7 +408,6 @@ export default function ModuloAhorros() {
         <p>© <strong className="text-amber-400">2026 Ahorrapp</strong>. Todos los derechos reservados.</p>
       </footer>
 
-      {/* Modal Abonar */}
       {modalAbonar && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[400px] rounded-[20px] p-7 border border-amber-400/20 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
@@ -435,8 +416,8 @@ export default function ModuloAhorros() {
             <p className="text-xs text-zinc-500 mb-1">{modalAbonar.meta || 'Sin meta definida'}</p>
             <BarraProgreso acumulado={modalAbonar.monto_acumulado} meta={modalAbonar.monto} />
 
-            <label className={labelCls}>Monto del abono *</label>
-            <input className={inputCls} type="number" min="0.01" step="0.01" placeholder="0.00"
+            <label htmlFor="monto-abono" className={labelCls}>Monto del abono *</label>
+            <input id="monto-abono" className={inputCls} type="number" min="0.01" step="0.01" placeholder="0.00"
               value={montoAbono} onChange={e => setMontoAbono(e.target.value)} />
 
             {errorModal && <p className="mt-3 p-[10px_14px] rounded-[10px] bg-red-400/[0.12] border border-red-400/35 text-red-400 text-[0.8rem] font-semibold">{errorModal}</p>}
@@ -452,7 +433,6 @@ export default function ModuloAhorros() {
         </div>
       )}
 
-      {/* Modal Editar */}
       {modalEditar && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[460px] rounded-[20px] p-7 border border-white/[0.12] shadow-[0_24px_60px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto"
@@ -460,17 +440,18 @@ export default function ModuloAhorros() {
             <h4 className="text-lg font-extrabold text-amber-400 mb-1">✏️ Editar Ahorro</h4>
             <p className="text-xs text-zinc-500 mb-2">Modifica los campos que necesites y guarda.</p>
 
-            <label className={labelCls}>Monto (meta) *</label>
-            <input className={inputCls} type="number" name="monto" min="0" step="0.01" value={modalEditar.monto} onChange={handleChange} />
+            <label htmlFor="edit-monto" className={labelCls}>Monto (meta) *</label>
+            <input id="edit-monto" className={inputCls} type="number" name="monto" min="0" step="0.01" value={modalEditar.monto} onChange={handleChange} />
 
-            <label className={labelCls}>Monto acumulado</label>
-            <input className={inputCls} type="number" name="monto_acumulado" min="0" step="0.01" value={modalEditar.monto_acumulado} onChange={handleChange} />
+            <label htmlFor="edit-acumulado" className={labelCls}>Monto acumulado</label>
+            <input id="edit-acumulado" className={inputCls} type="number" name="monto_acumulado" min="0" step="0.01" value={modalEditar.monto_acumulado} onChange={handleChange} />
 
-            <label className={labelCls}>Meta u objetivo</label>
-            <input className={inputCls} type="text" name="meta" maxLength={LIMITES.meta} placeholder="Ej: Vacaciones, Fondo de emergencia..." value={modalEditar.meta} onChange={handleChange} />
+            <label htmlFor="edit-meta" className={labelCls}>Meta u objetivo</label>
+            <input id="edit-meta" className={inputCls} type="text" name="meta" maxLength={LIMITES.meta} placeholder="Ej: Vacaciones, Fondo de emergencia..." value={modalEditar.meta} onChange={handleChange} />
 
-            <label className={labelCls}>Categoría</label>
+            <label htmlFor="edit-categoria" className={labelCls}>Categoría</label>
             <select
+              id="edit-categoria"
               className={selectCls}
               style={{ colorScheme: 'dark' }}
               name="id_categoria"
@@ -485,14 +466,14 @@ export default function ModuloAhorros() {
               ))}
             </select>
             
-            <label className={labelCls}>Descripción</label>
-            <input className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
+            <label htmlFor="edit-descripcion" className={labelCls}>Descripción</label>
+            <input id="edit-descripcion" className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
 
-            <label className={labelCls}>Fecha de registro</label>
-            <input className={inputCls} type="date" name="fecha_registro" value={modalEditar.fecha_registro} onChange={handleChange} />
+            <label htmlFor="edit-fecha-registro" className={labelCls}>Fecha de registro</label>
+            <input id="edit-fecha-registro" className={inputCls} type="date" name="fecha_registro" value={modalEditar.fecha_registro} onChange={handleChange} />
 
-            <label className={labelCls}>Fecha meta</label>
-            <input className={inputCls} type="date" name="fecha_meta" value={modalEditar.fecha_meta} onChange={handleChange} />
+            <label htmlFor="edit-fecha-meta" className={labelCls}>Fecha meta</label>
+            <input id="edit-fecha-meta" className={inputCls} type="date" name="fecha_meta" value={modalEditar.fecha_meta} onChange={handleChange} />
 
             {errorModal && <p className="mt-3 p-[10px_14px] rounded-[10px] bg-red-400/[0.12] border border-red-400/35 text-red-400 text-[0.8rem] font-semibold">{errorModal}</p>}
 
@@ -507,7 +488,6 @@ export default function ModuloAhorros() {
         </div>
       )}
 
-      {/* Modal Eliminar */}
       {confirmarId && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[380px] rounded-[20px] p-7 border border-red-400/25 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
