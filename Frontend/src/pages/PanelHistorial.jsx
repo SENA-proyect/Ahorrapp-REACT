@@ -9,7 +9,7 @@ export default function PanelHistorial() {
   const [mostrarInfo, setMostrarInfo] = useState(false)
 
   useEffect(() => {
-    getHistorial()
+    void getHistorial()
       .then((data) => setHistorial(data ?? []))
       .catch((err) => {
         console.error('Error cargando historial:', err)

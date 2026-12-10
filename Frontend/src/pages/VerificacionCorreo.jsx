@@ -167,16 +167,18 @@ export default function VerificacionCorreo() {
         {/* Resend */}
         <p className="text-center text-xs text-white/30">
           ¿No recibiste el código?{" "}
-          <span
-            onClick={handleResend}
-            className={`font-medium transition-colors ${
-              canResend
-                ? "text-violet-400 cursor-pointer hover:text-violet-300"
-                : "text-white/20 cursor-default"
-            }`}
-          >
-            {canResend ? "Reenviar código" : `Reenviar en ${countdown}s`}
-          </span>
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={!canResend}
+          className={`font-medium transition-colors bg-transparent border-none p-0 ${
+            canResend
+              ? "text-violet-400 cursor-pointer hover:text-violet-300"
+              : "text-white/20 cursor-default"
+          }`}
+        >
+          {canResend ? "Reenviar código" : `Reenviar en ${countdown}s`}
+        </button>
         </p>
       </div>
     </div>

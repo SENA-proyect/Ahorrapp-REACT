@@ -20,7 +20,7 @@ export default function PanelAdmin() {
       }
     };
 
-    cargarUsuarios();
+    cargarUsuarios().catch(err => console.error(err));
   }, []);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function PanelAdmin() {
       }
     };
 
-    cargarDependientes();
+    cargarDependientes().catch(err => console.error(err));
   }, []);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function PanelAdmin() {
       }
     };
 
-    cargarActividad();
+    cargarActividad().catch(err => console.error(err));
   }, []);
 
   const linksNav = [
@@ -79,7 +79,6 @@ export default function PanelAdmin() {
   return (
     <div className="min-h-screen bg-[#080c18] flex">
 
-      {/* Sidebar */}
       <aside className="w-64 bg-[#0d1526] border-r border-[#1c2942] fixed top-0 left-0 h-screen flex flex-col p-5 z-10">
 
         <div className="mb-8">
@@ -112,7 +111,6 @@ export default function PanelAdmin() {
         </div>
       </aside>
 
-      {/* Contenido principal */}
       <main className="flex-1 ml-64 p-8 flex flex-col gap-6">
 
         <header className="flex items-center justify-between">
@@ -128,7 +126,6 @@ export default function PanelAdmin() {
           </div>
         </header>
 
-        {/* Tarjetas de estadisticas */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
           <div className="bg-[#0d1526] border border-[#1c2942] rounded-xl p-5 flex flex-col gap-3">
@@ -161,10 +158,8 @@ export default function PanelAdmin() {
             <p className="text-xs text-[#9aa6c4]">Total registrados</p>
           </div>
 
-
         </section>
 
-        {/* Actividad reciente */}
         <section className="bg-[#0d1526] border border-[#1c2942] rounded-xl p-5 flex-1">
           <h2 className="text-base font-semibold text-[#f4f1e8] mb-4">Actividad reciente</h2>
 

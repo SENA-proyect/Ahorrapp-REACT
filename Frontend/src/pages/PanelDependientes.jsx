@@ -7,9 +7,9 @@ export default function PanelDependientes() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    getDependientes();
-  }, []);
+useEffect(() => {
+  void getDependientes();
+}, []); 
 
   const getDependientes = async () => {
     try {

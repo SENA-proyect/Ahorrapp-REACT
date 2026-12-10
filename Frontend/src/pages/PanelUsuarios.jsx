@@ -33,8 +33,8 @@ export default function PanelUsuarios() {
   const [cargandoModal, setCargandoModal] = useState(false);
 
   useEffect(() => {
-    getUsuarios();
-  }, []);
+    void getUsuarios()
+  }, [])
 
   const getUsuarios = async () => {
     try {
@@ -197,7 +197,7 @@ export default function PanelUsuarios() {
       {/* HEADER */}
       <header className="flex items-center gap-4 p-6 border-b border-[#1c2942]">
         <Link to="/PanelAdmin">
-          <button className="flex items-center gap-2 bg-[#0d1526] border border-[#1c2942] text-[#9aa6c4] hover:text-[#e0b855] hover:border-[#e0b855]/40 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-200">
+          <button type="button" className="flex items-center gap-2 bg-[#0d1526] border border-[#1c2942] text-[#9aa6c4] hover:text-[#e0b855] hover:border-[#e0b855]/40 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-200">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <line x1="19" y1="12" x2="5" y2="12" />
               <polyline points="12 19 5 12 12 5" />
@@ -220,113 +220,120 @@ export default function PanelUsuarios() {
 
       {/* MAIN */}
       <main className="p-6">
-  {usuarios.length === 0 ? (
-    <p className="text-[#9aa6c4] text-sm">
-      No hay usuarios registrados.
-    </p>
-  ) : (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {usuarios.map((usuario) => (
-        <div
-          key={usuario.ID_usuario}
-          className="bg-[#0d1526] border border-[#1c2942] rounded-xl p-5 flex flex-col gap-4"
-        >
-          {/* Encabezado */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium bg-[#85b7eb]/10 text-[#85b7eb]">
-              {getIniciales(usuario.Nombre, usuario.Apellido)}
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-[#f4f1e8]">
-                {usuario.Nombre} {usuario.Apellido || ""}
-              </p>
-              <p className="text-xs text-[#7d8aa8]">
-                ID {usuario.ID_usuario} · {usuario.Cargo || 'sin rol'}
-              </p>
-            </div>
-          </div>
-
-          {/* Email */}
-          <div className="border-t border-[#1c2942] pt-3 flex items-center gap-2">
-            <svg
-              className="w-4 h-4 text-[#7d8aa8]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              viewBox="0 0 24 24"
-            >
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="m22 6-10 7L2 6" />
-            </svg>
-
-            <span className="text-sm text-[#9aa6c4] truncate">
-              {usuario.Email}
-            </span>
-          </div>
-
-          {/* Acciones */}
-          <div className="flex gap-2">
-            <button
-              onClick={() => handleEditar(usuario)}
-              className="flex-1 flex items-center justify-center gap-2 border border-[#1c2942] text-[#9aa6c4] hover:text-[#e0b855] hover:border-[#e0b855]/40 rounded-lg py-2 text-sm font-medium transition-colors duration-200"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                viewBox="0 0 24 24"
+        {usuarios.length === 0 ? (
+          <p className="text-[#9aa6c4] text-sm">
+            No hay usuarios registrados.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {usuarios.map((usuario) => (
+              <div
+                key={usuario.ID_usuario}
+                className="bg-[#0d1526] border border-[#1c2942] rounded-xl p-5 flex flex-col gap-4"
               >
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-              </svg>
-              Editar
-            </button>
+                {/* Encabezado */}
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium bg-[#85b7eb]/10 text-[#85b7eb]">
+                    {getIniciales(usuario.Nombre, usuario.Apellido)}
+                  </div>
 
-            <button
-              onClick={() => handleBorrar(usuario.ID_usuario)}
-              className="flex-1 flex items-center justify-center gap-2 border border-red-900/40 text-red-300 hover:bg-red-900/20 rounded-lg py-2 text-sm font-medium transition-colors duration-200"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                viewBox="0 0 24 24"
-              >
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              </svg>
-              Borrar
-            </button>
+                  <div>
+                    <p className="text-sm font-medium text-[#f4f1e8]">
+                      {usuario.Nombre} {usuario.Apellido || ""}
+                    </p>
+                    <p className="text-xs text-[#7d8aa8]">
+                      ID {usuario.ID_usuario} · {usuario.Cargo || 'sin rol'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Email */}
+                <div className="border-t border-[#1c2942] pt-3 flex items-center gap-2">
+                  <svg
+                    className="w-4 h-4 text-[#7d8aa8]"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    viewBox="0 0 24 24"
+                  >
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 6-10 7L2 6" />
+                  </svg>
+
+                  <span className="text-sm text-[#9aa6c4] truncate">
+                    {usuario.Email}
+                  </span>
+                </div>
+
+                {/* Acciones */}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleEditar(usuario)}
+                    className="flex-1 flex items-center justify-center gap-2 border border-[#1c2942] text-[#9aa6c4] hover:text-[#e0b855] hover:border-[#e0b855]/40 rounded-lg py-2 text-sm font-medium transition-colors duration-200"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleBorrar(usuario.ID_usuario)}
+                    className="flex-1 flex items-center justify-center gap-2 border border-red-900/40 text-red-300 hover:bg-red-900/20 rounded-lg py-2 text-sm font-medium transition-colors duration-200"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      viewBox="0 0 24 24"
+                    >
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                    Borrar
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
-      ))}
-    </div>
-  )}
-</main>
+        )}
+      </main>
 
       {/* MODAL */}
       {modalAbierto && (
         <div
+          role="presentation"
           className="fixed inset-0 bg-black/70 flex justify-center items-center z-50 p-4"
-          onClick={() => setModalAbierto(false)}
+          onClick={(e) => e.target === e.currentTarget && setModalAbierto(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="panel-usuarios-modal-title"
             className="bg-[#0d1526] border border-[#1c2942] rounded-xl p-6 w-full max-w-md"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold text-[#f4f1e8]">Editar usuario</h2>
+              <h2 id="panel-usuarios-modal-title" className="text-lg font-semibold text-[#f4f1e8]">Editar usuario</h2>
               <button
+                type="button"
                 onClick={() => setModalAbierto(false)}
+                aria-label="Cerrar"
                 className="text-[#7d8aa8] hover:text-[#f4f1e8] text-2xl leading-none transition-colors duration-200"
               >
                 ×
@@ -341,8 +348,9 @@ export default function PanelUsuarios() {
 
             <form onSubmit={handleGuardarCambios} className="flex flex-col gap-4">
               <div>
-                <label className="block mb-1.5 text-sm font-medium text-[#9aa6c4]">Nombre</label>
+                <label htmlFor="usr-nombre" className="block mb-1.5 text-sm font-medium text-[#9aa6c4]">Nombre</label>
                 <input
+                  id="usr-nombre"
                   type="text"
                   value={nombre}
                   onChange={(e) => setNombre(limpiarTextoNombre(e.target.value))}
@@ -351,8 +359,9 @@ export default function PanelUsuarios() {
               </div>
 
               <div>
-                <label className="block mb-1.5 text-sm font-medium text-[#9aa6c4]">Apellido</label>
+                <label htmlFor="usr-apellido" className="block mb-1.5 text-sm font-medium text-[#9aa6c4]">Apellido</label>
                 <input
+                  id="usr-apellido"
                   type="text"
                   value={apellido}
                   onChange={(e) => setApellido(limpiarTextoNombre(e.target.value))}
@@ -361,8 +370,9 @@ export default function PanelUsuarios() {
               </div>
 
               <div>
-                <label className="block mb-1.5 text-sm font-medium text-[#9aa6c4]">Email</label>
+                <label htmlFor="usr-email" className="block mb-1.5 text-sm font-medium text-[#9aa6c4]">Email</label>
                 <input
+                  id="usr-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -372,8 +382,9 @@ export default function PanelUsuarios() {
 
               {esSuperusuario && (
                 <div>
-                  <label className="block mb-1.5 text-sm font-medium text-[#9aa6c4]">Rol</label>
+                  <label htmlFor="usr-rol" className="block mb-1.5 text-sm font-medium text-[#9aa6c4]">Rol</label>
                   <select
+                    id="usr-rol"
                     value={rolId}
                     onChange={(e) => setRolId(Number(e.target.value))}
                     className="w-full px-3 py-2 border border-[#1c2942] bg-[#080c18] rounded-lg text-sm text-[#f4f1e8] focus:outline-none focus:border-[#e0b855]/50"

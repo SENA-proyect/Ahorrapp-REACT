@@ -74,3 +74,4 @@ foreach ($f in $archivos) {
   '```' | Out-File diff_lote3.md -Append -Encoding utf8
 }
 ```
+
