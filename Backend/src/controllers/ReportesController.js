@@ -902,7 +902,7 @@ const getReportePresupuesto = async (req, res) => {
   const ID_usuario = req.usuario.id;
   const { id_periodo } = req.params;
 
-  if (!id_periodo || isNaN(Number(id_periodo))) {
+  if (!id_periodo || Number.isNaN(Number(id_periodo))) {
     return res.status(400).json({
       ok: false,
       mensaje: "El id_periodo debe ser válido"

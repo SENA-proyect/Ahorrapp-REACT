@@ -33,8 +33,8 @@ const getNotificaciones = async (req, res) => {
   const ID_usuario = req.usuario.id;
   const { leida, archivada } = req.query;
 
-  const page  = Math.max(parseInt(req.query.page, 10)  || 1, 1);
-  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+  const page  = Math.max(Number.parseInt(req.query.page, 10)  || 1, 1);
+  const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 20, 1), 100);
   const offset = (page - 1) * limit;
 
   try {

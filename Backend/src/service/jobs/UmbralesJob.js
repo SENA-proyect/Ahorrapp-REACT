@@ -5,11 +5,10 @@ const {
   verificarUmbralImprevistos,
 } = require("../NotificacionesService");
 
-// Corre cada 3 horas. Barato: solo consulta usuarios con período activo.
 const revisarUmbralesTodosLosUsuarios = async () => {
   try {
     const { rows: usuarios } = await pool.query(
-      `SELECT DISTINCT id_usuario FROM periodos WHERE activo = TRUE`
+      `SELECT DISTINCT id_usuario FROM periodos_presupuesto WHERE estado = 'abierto'` // Corregido el nombre de tabla/columna
     );
 
     for (const { id_usuario } of usuarios) {
@@ -24,10 +23,10 @@ const revisarUmbralesTodosLosUsuarios = async () => {
 };
 
 const iniciarUmbralesJob = () => {
-  // Cada 3 horas en punto
   cron.schedule("0 */3 * * *", () => {
     console.log("[umbralesJob] Ejecutando revisión de umbrales...");
-    revisarUmbralesTodosLosUsuarios();
+    // CORRECCIÓN: .catch() para manejar la promesa
+    revisarUmbralesTodosLosUsuarios().catch(err => console.error("[umbralesJob] Error en cron:", err.message));
   });
   console.log("[umbralesJob] Cron de umbrales registrado (cada 3h).");
 };

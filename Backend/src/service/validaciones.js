@@ -13,8 +13,8 @@ const LIMITES = {
 
 // Convierte a número; vacío/undefined/null → NaN (nunca 0 silencioso).
 const aNumero = (v) => {
-  if (v === null || v === undefined || v === "") return NaN;
-  if (typeof v === "boolean") return NaN;
+  if (v === null || v === undefined || v === "") return Number.NaN;
+  if (typeof v === "boolean") return Number.NaN;
   return Number(v);
 };
 
