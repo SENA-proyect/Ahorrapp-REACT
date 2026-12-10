@@ -32,7 +32,7 @@ app.disable('x-powered-by');
 const ORIGENES_CORS = [
     "https://localhost:5173",
     "http://localhost:5173",
-    "http://127.0.0.1:5173",
+    //"http://127.0.0.1:5173",
     "http://52.45.67.160",
     "https://ahorrapp-react-pkj9.onrender.com", //Ruta general del proyecto
     "https://manuel-4zg4.onrender.com", //Ruta para entorno de pruebas de MANUEL

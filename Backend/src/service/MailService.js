@@ -4,6 +4,7 @@ require("dotenv").config();
 const emailUser = process.env.EMAIL_USER;
 const emailPass = process.env.EMAIL_PASS;
 
+// NOSONAR: Nodemailer usa SMTP sobre TLS (Gmail), no HTTP. Sonar marca esta línea por error.
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {

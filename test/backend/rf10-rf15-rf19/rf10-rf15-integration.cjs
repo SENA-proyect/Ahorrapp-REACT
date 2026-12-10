@@ -31,7 +31,9 @@ async function check(rf, name, expected, action, kind = 'funcional') {
       INSERT INTO usuarios_roles VALUES(7,1),(8,1),(9,2);
       INSERT INTO categorias(id_usuario,nombre,activa,sistema,es_global) VALUES
       (NULL,'Global',true,true,true),(7,'Personal',true,false,false),(8,'Ajena',true,false,false),(7,'Inactiva',false,false,false),(7,'Sistema local',true,true,false);`);
-    const app = express(); app.use(express.json());
+    const app = express(); 
+    app.disable('x-powered-by');
+    app.use(express.json());
     for (const [prefix, file] of [['dependientes','dependientesRoutes'],['categorias','categoriasRoutes'],['movimientos','movimientosRoutes'],['reportes','ReportesRoutes']]) app.use('/api/' + prefix, require('../src/routes/' + file));
     let aiPayload;
     const axiosId=require.resolve('axios');

@@ -56,21 +56,23 @@ async function fixture({ serve = false } = {}) {
   const inject = (file, exports) => { const id = require.resolve(file); require.cache[id] = { id, filename: id, loaded: true, exports }; };
   inject('../src/db/connection', pool);
   let failEffects = false;
-  const effect = async () => { 
+  // Si es la función effect:
+const effect = async () => { 
   try {
     if (failEffects) throw Error('Fallo auxiliar de prueba'); 
     await pool.query('SELECT 1'); 
   } catch (error) {
     console.error('Error en efecto auxiliar:', error.message);
-    throw error; // Re-lanzamos para que el test falle correctamente
+    throw error;
   }
-  };
+};
   inject('../src/controllers/PresupuestosController', { actualizarIngresoReal: effect });
   inject('../src/service/NotificacionesService', { verificarUmbralGastos: effect,
     verificarUmbralImprevistos: effect, verificarMetaAhorroAlcanzada: effect });
   process.env.JWT_SECRET = 'rf19-test-only-isolated-server';
   const token = (id, expired = false) => jwt.sign({ id, roles: ['user'] }, process.env.JWT_SECRET, { expiresIn: expired ? -1 : '1h' });
   const app = express();
+  app.disable('x-powered-by');
   app.use(express.json());
   app.post('/api/auth/login', (req, res) => {
     const id = req.body.Email === 'account8@test.invalid' ? 8 : 7;

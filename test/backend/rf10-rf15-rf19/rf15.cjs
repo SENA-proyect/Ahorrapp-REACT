@@ -19,7 +19,6 @@ async function check(rf, name, expected, action, kind = 'funcional') {
     const actual = await action();
     results.push({ rf, name, kind, expected, actual, passed: JSON.stringify(actual) === JSON.stringify(expected) });
   } catch (error) {
-    // .catch explícito para evitar promesas sin manejar (Sonar L70)
     results.push({ rf, name, kind, expected, error: error.message, passed: false });
   }
 }
