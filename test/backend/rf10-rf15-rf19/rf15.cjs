@@ -5,7 +5,6 @@ const jwt = require('jsonwebtoken');
 const { fixture } = require('./rf19-fixture.cjs');
 const results = [];
 
-// Mock seguro: reemplazamos la función de Axios sin tocar require.cache
 let aiPayload;
 const axiosMock = {
   post: async (url, payload) => {
@@ -23,7 +22,7 @@ async function check(rf, name, expected, action, kind = 'funcional') {
   }
 }
 
-(async () => {
+void (async () => {
   const db = await fixture();
   let server;
   try {
@@ -35,6 +34,7 @@ async function check(rf, name, expected, action, kind = 'funcional') {
     for (const m of sql.matchAll(/CREATE OR REPLACE FUNCTION[\s\S]*?\$\$\s*(?:LANGUAGE\s+\w+\s*)?;/g)) await db.pool.query(m[0]);
     for (const m of sql.matchAll(/CREATE TRIGGER[\s\S]*?;/g)) await db.pool.query(m[0]);
     for (const m of sql.matchAll(/^CREATE(?: UNIQUE)? INDEX[\s\S]*?;/gm)) await db.pool.query(m[0]);
+    
     await db.pool.query(`INSERT INTO usuarios(id_usuario,nombre,apellido,email,password_hash) VALUES
       (7,'Cuenta','Siete','verde7@test.invalid','no-login'),(8,'Cuenta','Ocho','verde8@test.invalid','no-login'),(9,'Admin','Nueve','verde9@test.invalid','no-login');
       INSERT INTO rol(id_rol,cargo) VALUES(1,'user'),(2,'admin');
@@ -43,12 +43,13 @@ async function check(rf, name, expected, action, kind = 'funcional') {
       (NULL,'Global',true,true,true),(7,'Personal',true,false,false),(8,'Ajena',true,false,false),(7,'Inactiva',false,false,false),(7,'Sistema local',true,true,false);`);
     
     const app = express(); 
-    app.use(express.json());
-    // Rutas...
+    app.disable('x-powered-by');
+    app.use(express.json()); 
+    
     for (const [prefix, file] of [['dependientes','dependientesRoutes'],['categorias','categoriasRoutes'],['movimientos','movimientosRoutes'],['reportes','ReportesRoutes']]) {
       app.use('/api/' + prefix, require('../src/routes/' + file));
     }
-    // Inyectamos el mock de Axios en el router de IA
+    
     app.use('/api/ai', (req, res, next) => {
       req.axiosMock = axiosMock;
       next();
