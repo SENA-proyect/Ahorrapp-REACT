@@ -1,9 +1,17 @@
 export default function InfoDashboard({ onClose }) {
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-
-        <h2 className="h2Modal">Dashboard Financiero Inteligente</h2>
+    <div
+      role="presentation"
+      className="modal-overlay"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="info-dashboard-title"
+        className="modal"
+      >
+        <h2 id="info-dashboard-title" className="h2Modal">Dashboard Financiero Inteligente</h2>
         <p>Tu centro de control financiero con análisis avanzado y reportes detallados.</p>
         <hr />
 
@@ -19,8 +27,7 @@ export default function InfoDashboard({ onClose }) {
         </ul>
         <br />
 
-        <button className="btn-modal" onClick={onClose} id="closeModal">OK</button>
-
+        <button type="button" className="btn-modal" onClick={onClose} id="closeModal">OK</button>
       </div>
     </div>
   )

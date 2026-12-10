@@ -1,9 +1,17 @@
 export default function InfoActividad({ onClose }) {
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-
-        <h2 className="h2Modal">Registro de Actividad</h2>
+    <div
+      role="presentation"
+      className="modal-overlay"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="info-actividad-title"
+        className="modal"
+      >
+        <h2 id="info-actividad-title" className="h2Modal">Registro de Actividad</h2>
         <p>Visualiza y audita todas las acciones realizadas en el sistema</p>
         <hr />
 
@@ -18,8 +26,7 @@ export default function InfoActividad({ onClose }) {
         </ul>
         <br />
 
-        <button className="btn-modal" onClick={onClose}>OK</button>
-
+        <button type="button" className="btn-modal" onClick={onClose}>OK</button>
       </div>
     </div>
   )

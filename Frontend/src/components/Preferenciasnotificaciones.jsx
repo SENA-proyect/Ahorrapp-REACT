@@ -29,7 +29,7 @@ export default function PreferenciasNotificacion() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    cargar()
+    void cargar()
   }, [])
 
   const cargar = async () => {
