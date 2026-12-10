@@ -120,3 +120,21 @@ foreach ($f in $archivos) {
   '```' | Out-File diff_lote5.md -Append -Encoding utf8
 }
 ```
+
+seguido de eso ejecute:
+
+```js
+archivos = @(                      
+  "Frontend/src/pages/reportes.jsx",            
+  "Frontend/src/pages/exportar.jsx"
+)
+
+"# Lote 6 - Diff funcional..Juan`n" | Out-File diff_lote6.md -Encoding utf8
+foreach ($f in $archivos) {
+  "`n## $f`n" | Out-File diff_lote6.md -Append -Encoding utf8
+ '```diff' | Out-File diff_lote6.md -Append -Encoding utf8
+  git diff funcional..Juan -- $f | Out-File diff_lote6.md -Append -Encoding utf8
+  '```' | Out-File diff_lote6.md -Append -Encoding utf8
+}
+```
+

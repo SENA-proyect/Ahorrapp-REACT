@@ -36,8 +36,8 @@ const Exportar = () => {
   };
 
   useEffect(() => {
-    cargarHistorial();
-  }, []);
+    void cargarHistorial()
+  }, [])
 
   const handleRegresar = () => navigate(-1);
 
@@ -92,8 +92,9 @@ const Exportar = () => {
         <form onSubmit={onSubmit} className="rounded-2xl border border-white/10 bg-white/5 p-6 space-y-6">
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-300">Formato de exportación</label>
+            <label htmlFor="exp-formato" className="mb-2 block text-sm font-semibold text-gray-300">Formato de exportación</label>
             <select
+              id="exp-formato"
               value={formato}
               onChange={(e) => setFormato(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-gray-900 px-4 py-3 text-white outline-none focus:border-amber-400"
@@ -105,8 +106,9 @@ const Exportar = () => {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-300">Tipo de datos</label>
+            <label htmlFor="exp-tipo" className="mb-2 block text-sm font-semibold text-gray-300">Tipo de datos</label>
             <select
+              id="exp-tipo"
               value={tipo}
               onChange={(e) => setTipo(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-gray-900 px-4 py-3 text-white outline-none focus:border-amber-400"
@@ -117,23 +119,31 @@ const Exportar = () => {
             </select>
           </div>
 
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-300">Rango de fechas (opcional)</label>
+          <fieldset>
+            <legend className="mb-2 block text-sm font-semibold text-gray-300">Rango de fechas (opcional)</legend>
             <div className="grid grid-cols-2 gap-4">
-              <input
-                type="date"
-                value={fechaInicio}
-                onChange={(e) => setFechaInicio(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-gray-900 px-4 py-3 text-white outline-none focus:border-amber-400"
-              />
-              <input
-                type="date"
-                value={fechaFin}
-                onChange={(e) => setFechaFin(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-gray-900 px-4 py-3 text-white outline-none focus:border-amber-400"
-              />
+              <div>
+                <label htmlFor="exp-fecha-inicio" className="sr-only">Fecha de inicio</label>
+                <input
+                  id="exp-fecha-inicio"
+                  type="date"
+                  value={fechaInicio}
+                  onChange={(e) => setFechaInicio(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-gray-900 px-4 py-3 text-white outline-none focus:border-amber-400"
+                />
+              </div>
+              <div>
+                <label htmlFor="exp-fecha-fin" className="sr-only">Fecha de fin</label>
+                <input
+                  id="exp-fecha-fin"
+                  type="date"
+                  value={fechaFin}
+                  onChange={(e) => setFechaFin(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-gray-900 px-4 py-3 text-white outline-none focus:border-amber-400"
+                />
+              </div>
             </div>
-          </div>
+          </fieldset>
 
           {error && (
             <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
