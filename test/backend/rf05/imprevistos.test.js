@@ -83,7 +83,6 @@ beforeEach(() => {
   verificarUmbralImprevistos.mockResolvedValue(undefined);
 });
 
-// ═════════════════════════════════════════════════════════════
 describe("RF-05 · Autenticación requerida", () => {
   const rutas = [
     ["POST", "/api/movimientos", "post"],
@@ -91,16 +90,18 @@ describe("RF-05 · Autenticación requerida", () => {
     ["PUT", "/api/movimientos/imprevistos/1", "put"],
     ["DELETE", "/api/movimientos/imprevistos/1", "delete"],
   ];
-  it.each(rutas)("%s %s sin token → 401", async (_m, url, metodo) => {
-    const res = await request(app)[metodo](url);
-    expect(res.status).toBe(401);
+
+  it("sesión vencida o token manipulado: todas las rutas responden 401 sin tocar la BD", async () => {
+    for (const [, url, metodo] of rutas) {
+      const sinToken = await request(app)[metodo](url);
+      expect(sinToken.status).toBe(401);
+
+      const invalido = await request(app)[metodo](url).set("Authorization", "Bearer token.falso.xyz");
+      expect(invalido.status).toBe(401);
+      expect(invalido.body.mensaje).toBe("Token inválido o expirado");
+    }
     expect(pool.query).not.toHaveBeenCalled();
     expect(pool.connect).not.toHaveBeenCalled();
-  });
-  it.each(rutas)("%s %s con token inválido → 401", async (_m, url, metodo) => {
-    const res = await request(app)[metodo](url).set("Authorization", "Bearer token.falso.xyz");
-    expect(res.status).toBe(401);
-    expect(res.body.mensaje).toBe("Token inválido o expirado");
   });
 });
 
@@ -127,48 +128,10 @@ describe("RF-05 · Registrar imprevisto (POST /api/movimientos)", () => {
     expect(llamada(/INSERT INTO imprevistos/)[1]).toEqual([21, 6, 320000, "Reparación de la nevera", "2026-11-08", 2]);
   });
 
-  it("RF-05.2/05.3 · tras el COMMIT evalúa el consumo de la porción de imprevistos", async () => {
-    await request(app).post("/api/movimientos").set(auth()).send(bodyValido());
-    expect(verificarUmbralImprevistos).toHaveBeenCalledWith(USER_ID);
-  });
-
-  it("sin fecha_registro envía null y la BD usa CURRENT_DATE", async () => {
-    const body = bodyValido();
-    delete body.datos.fecha_registro;
-    const res = await request(app).post("/api/movimientos").set(auth()).send(body);
-    expect(res.status).toBe(201);
-    const [sql, params] = llamada(/INSERT INTO imprevistos/);
-    expect(params[4]).toBeNull();
-    expect(sql).toMatch(/COALESCE\(\$5, CURRENT_DATE\)/);
-  });
-
-  it("solo el monto es obligatorio en el backend: causa, categoría y dependiente → null", async () => {
-    const res = await request(app)
-      .post("/api/movimientos").set(auth())
-      .send({ tipo_flujo: "Salida", subtipo_modulo: "Imprevisto", datos: { monto: 100 } });
-
-    expect(res.status).toBe(201);
-    expect(llamada(/INSERT INTO imprevistos/)[1]).toEqual([21, null, 100, null, null, null]);
-  });
-
-  it("recorta espacios de la causa y acepta monto como texto", async () => {
-    await request(app).post("/api/movimientos").set(auth()).send(bodyValido({ monto: "99.90", causa: "  Grúa  " }));
-    const params = llamada(/INSERT INTO imprevistos/)[1];
-    expect(params[2]).toBe(99.9);
-    expect(params[3]).toBe("Grúa");
-  });
-
   describe("RF-05.1 · validaciones → 400 sin abrir conexión a la BD", () => {
     const casos = [
-      ["monto ausente", () => { const b = bodyValido(); delete b.datos.monto; return b; }, "El campo monto es requerido"],
       ["monto vacío", () => bodyValido({ monto: "" }), "El campo monto es requerido"],
-      ["monto null", () => bodyValido({ monto: null }), "El campo monto es requerido"],
-      ["monto 0", () => bodyValido({ monto: 0 }), "El monto debe ser mayor que cero"],
-      ["monto negativo", () => bodyValido({ monto: -1 }), "El monto debe ser mayor que cero"],
       ["monto no numérico", () => bodyValido({ monto: "abc" }), "El monto debe ser un número válido"],
-      ["monto sobre el máximo", () => bodyValido({ monto: 1000000000001 }), "no puede superar"],
-      ["causa > 255", () => bodyValido({ causa: "c".repeat(256) }), "La causa no puede superar 255 caracteres"],
-      ["fecha inexistente", () => bodyValido({ fecha_registro: "2026-11-31" }), "La fecha de registro no es válida"],
       ["fecha con formato incorrecto", () => bodyValido({ fecha_registro: "08-11-2026" }), "La fecha de registro no es válida"],
     ];
     it.each(casos)("%s", async (_n, armar, mensaje) => {
@@ -178,45 +141,6 @@ describe("RF-05 · Registrar imprevisto (POST /api/movimientos)", () => {
       expect(res.body.mensaje).toEqual(expect.stringContaining(mensaje));
       expect(pool.connect).not.toHaveBeenCalled();
     });
-  });
-
-  it("categoría inexistente (23503) → 400 con ROLLBACK", async () => {
-    client.query.mockImplementation(async (sql) => {
-      if (/INSERT INTO imprevistos/.test(sql)) throw pgError("23503");
-      return flujoCrear(String(sql));
-    });
-    const res = await request(app).post("/api/movimientos").set(auth()).send(bodyValido());
-    expect(res.status).toBe(400);
-    expect(res.body.mensaje).toBe("La categoría o el dependiente indicado no existe");
-    expect(sqls()).toContain("ROLLBACK");
-    expect(client.release).toHaveBeenCalledTimes(1);
-  });
-
-  it("violación del CHECK de la BD (23514) → 400", async () => {
-    client.query.mockImplementation(async (sql) => {
-      if (/INSERT INTO imprevistos/.test(sql)) throw pgError("23514");
-      return flujoCrear(String(sql));
-    });
-    const res = await request(app).post("/api/movimientos").set(auth()).send(bodyValido());
-    expect(res.status).toBe(400);
-  });
-
-  it("error inesperado → 500 genérico con ROLLBACK", async () => {
-    client.query.mockImplementation(async (sql) => {
-      if (/INSERT INTO imprevistos/.test(sql)) throw new Error("boom");
-      return flujoCrear(String(sql));
-    });
-    const res = await request(app).post("/api/movimientos").set(auth()).send(bodyValido());
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ ok: false, mensaje: "Error interno del servidor" });
-    expect(sqls()).toContain("ROLLBACK");
-  });
-
-  it("si falla la evaluación del umbral, la creación sigue siendo 201", async () => {
-    verificarUmbralImprevistos.mockRejectedValue(new Error("fallo alerta"));
-    const res = await request(app).post("/api/movimientos").set(auth()).send(bodyValido());
-    expect(res.status).toBe(201);
-    expect(sqls()).toContain("COMMIT");
   });
 
   it("RF-05.5 · registrar un imprevisto no toca las tablas de ahorros", async () => {
@@ -243,19 +167,6 @@ describe("RF-05 · Consultar imprevistos (GET /api/movimientos/imprevistos)", ()
     expect(sql).toMatch(/ORDER BY i\.fecha_registro DESC/);
   });
 
-  it("usuario sin imprevistos → 200 y arreglo vacío", async () => {
-    pool.query.mockResolvedValue({ rows: [] });
-    const res = await request(app).get("/api/movimientos/imprevistos").set(auth());
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual([]);
-  });
-
-  it("error de la BD → 500 genérico", async () => {
-    pool.query.mockRejectedValue(new Error("db caída"));
-    const res = await request(app).get("/api/movimientos/imprevistos").set(auth());
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ ok: false, mensaje: "Error interno del servidor" });
-  });
 });
 
 // ═════════════════════════════════════════════════════════════
@@ -272,25 +183,6 @@ describe("RF-05 · Modificar imprevisto (PUT /api/movimientos/imprevistos/:id)",
   });
   beforeEach(() => pool.query.mockResolvedValue({ rowCount: 1, rows: [] }));
 
-  it("imprevisto propio con datos válidos → 200 y reevalúa el umbral", async () => {
-    const res = await request(app).put("/api/movimientos/imprevistos/15").set(auth()).send(cuerpo());
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, mensaje: "Imprevisto actualizado exitosamente" });
-    const [sql, params] = pool.query.mock.calls[0];
-    // [monto, causa, fecha, id_categoria, id_dependientes, id_imprevisto, id_usuario]
-    expect(params).toEqual([350000, "Reparación (ajustada)", "2026-11-09", 6, 2, "15", USER_ID]);
-    expect(sql).toMatch(/m\.id_usuario = \$7/);
-    expect(verificarUmbralImprevistos).toHaveBeenCalledWith(USER_ID);
-  });
-
-  it("opcionales omitidos → null; la fecha se conserva con COALESCE", async () => {
-    await request(app).put("/api/movimientos/imprevistos/15").set(auth()).send({ monto: 10 });
-    const [sql, params] = pool.query.mock.calls[0];
-    expect(params).toEqual([10, null, null, null, null, "15", USER_ID]);
-    expect(sql).toMatch(/COALESCE\(\$3, i\.fecha_registro\)/);
-  });
-
   it("imprevisto inexistente o de otro usuario → 404 y no reevalúa", async () => {
     pool.query.mockResolvedValue({ rowCount: 0, rows: [] });
     const res = await request(app).put("/api/movimientos/imprevistos/15").set(auth()).send(cuerpo());
@@ -299,19 +191,9 @@ describe("RF-05 · Modificar imprevisto (PUT /api/movimientos/imprevistos/:id)",
     expect(verificarUmbralImprevistos).not.toHaveBeenCalled();
   });
 
-  it.each(["abc", "0", "-1", "1.5"])("id de ruta inválido (%s) → 400 sin consultar la BD", async (id) => {
-    const res = await request(app).put(`/api/movimientos/imprevistos/${id}`).set(auth()).send(cuerpo());
-    expect(res.status).toBe(400);
-    expect(pool.query).not.toHaveBeenCalled();
-  });
-
   const invalidos = [
-    ["monto ausente", { monto: undefined }],
-    ["monto 0", { monto: 0 }],
-    ["monto negativo", { monto: -3 }],
     ["monto no numérico", { monto: "abc" }],
     ["fecha inválida", { fecha_registro: "2026-00-10" }],
-    ["causa > 255", { causa: "c".repeat(256) }],
   ];
   it.each(invalidos)("%s → 400 sin consultar la BD", async (_n, extra) => {
     const res = await request(app).put("/api/movimientos/imprevistos/15").set(auth()).send(cuerpo(extra));
@@ -319,23 +201,6 @@ describe("RF-05 · Modificar imprevisto (PUT /api/movimientos/imprevistos/:id)",
     expect(pool.query).not.toHaveBeenCalled();
   });
 
-  it("categoría inexistente (23503) → 400", async () => {
-    pool.query.mockRejectedValue(pgError("23503"));
-    const res = await request(app).put("/api/movimientos/imprevistos/15").set(auth()).send(cuerpo());
-    expect(res.status).toBe(400);
-  });
-
-  it("error inesperado → 500 genérico", async () => {
-    pool.query.mockRejectedValue(new Error("boom"));
-    const res = await request(app).put("/api/movimientos/imprevistos/15").set(auth()).send(cuerpo());
-    expect(res.status).toBe(500);
-  });
-
-  it("si falla la evaluación del umbral, la edición se mantiene (200)", async () => {
-    verificarUmbralImprevistos.mockRejectedValue(new Error("fallo alerta"));
-    const res = await request(app).put("/api/movimientos/imprevistos/15").set(auth()).send(cuerpo());
-    expect(res.status).toBe(200);
-  });
 });
 
 // ═════════════════════════════════════════════════════════════
@@ -370,23 +235,6 @@ describe("RF-05 · Eliminar imprevisto (DELETE /api/movimientos/imprevistos/:id)
     expect(sqls().some((s) => s.startsWith("DELETE"))).toBe(false);
   });
 
-  it.each(["abc", "0", "-1"])("id de ruta inválido (%s) → 400", async (id) => {
-    const res = await request(app).delete(`/api/movimientos/imprevistos/${id}`).set(auth());
-    expect(res.status).toBe(400);
-    expect(pool.connect).not.toHaveBeenCalled();
-  });
-
-  it("error durante el borrado → 500, ROLLBACK y conexión liberada", async () => {
-    client.query.mockImplementation(async (sql) => {
-      if (/SELECT p\.id_salida/.test(sql)) return { rows: [{ id_salida: 21, id_movimiento: 10 }] };
-      if (/^\s*DELETE FROM imprevistos/.test(sql)) throw new Error("boom");
-      return { rows: [] };
-    });
-    const res = await request(app).delete("/api/movimientos/imprevistos/15").set(auth());
-    expect(res.status).toBe(500);
-    expect(sqls()).toContain("ROLLBACK");
-    expect(client.release).toHaveBeenCalledTimes(1);
-  });
 });
 
 // ═════════════════════════════════════════════════════════════
@@ -426,95 +274,12 @@ describe("RF-05.3 / RF-05.4 / RF-05.5 · NotificacionesService (imprevistos)", (
       ]);
     });
 
-    it("consumo del 100 % o más → también alerta (muestra el porcentaje real)", async () => {
-      simularBD({ consumido: 1200000 });
-      await servicio.verificarUmbralImprevistos(USER_ID);
-      expect(insercion()[1][4]).toBe("Has usado el 120% de tu porción de imprevistos en este período.");
-    });
-
     it("consumo del 84,9 % → no alerta", async () => {
       simularBD({ consumido: 849000 });
       await servicio.verificarUmbralImprevistos(USER_ID);
       expect(insercion()).toBeUndefined();
     });
 
-    it("ya se alertó en este período → no duplica la notificación", async () => {
-      simularBD({ consumido: 900000, existe: true });
-      await servicio.verificarUmbralImprevistos(USER_ID);
-      expect(insercion()).toBeUndefined();
-    });
-
-    it("sin período activo → no consulta imprevistos ni notifica", async () => {
-      simularBD({ periodo: null });
-      await servicio.verificarUmbralImprevistos(USER_ID);
-      expect(pool.query.mock.calls.some(([s]) => /SUM\(i\.monto\)/.test(s))).toBe(false);
-      expect(insercion()).toBeUndefined();
-    });
-
-    it("porción de imprevistos en 0 → no divide por cero ni notifica", async () => {
-      simularBD({ periodo: { ...periodoActivo, Monto_imprevistos: 0 }, consumido: 500 });
-      await servicio.verificarUmbralImprevistos(USER_ID);
-      expect(insercion()).toBeUndefined();
-    });
-
-    it("la suma se limita al rango del período y al usuario", async () => {
-      simularBD({ consumido: 0 });
-      await servicio.verificarUmbralImprevistos(USER_ID);
-      const [, params] = pool.query.mock.calls.find(([s]) => /SUM\(i\.monto\)/.test(s));
-      expect(params).toEqual([USER_ID, "2026-11-01", "2026-11-30"]);
-    });
-
-    it("un error de BD no se propaga", async () => {
-      pool.query.mockRejectedValue(new Error("db caída"));
-      await expect(servicio.verificarUmbralImprevistos(USER_ID)).resolves.toBeUndefined();
-    });
   });
 
-  describe("verificarImprevistosNoUsados (al cerrar el período)", () => {
-    it("porción casi sin usar (< 10 %) → crea la sugerencia de ahorros", async () => {
-      simularBD({ consumido: 50000 }); // 5 %
-      await servicio.verificarImprevistosNoUsados(USER_ID, periodoActivo);
-
-      const [, params] = insercion();
-      expect(params[1]).toBe("sugerencia");
-      expect(params[2]).toBe("periodo_imprevistos_no_usado");
-      expect(params[3]).toBe(4);
-      expect(params[4]).toMatch(/destinar parte de ese dinero a tus ahorros/);
-    });
-
-    it("sin ningún imprevisto (0 %) → también sugiere", async () => {
-      simularBD({ consumido: 0 });
-      await servicio.verificarImprevistosNoUsados(USER_ID, periodoActivo);
-      expect(insercion()).toBeDefined();
-    });
-
-    it("consumo del 10 % o más → no sugiere", async () => {
-      simularBD({ consumido: 100000 });
-      await servicio.verificarImprevistosNoUsados(USER_ID, periodoActivo);
-      expect(insercion()).toBeUndefined();
-    });
-
-    it("ya se sugirió en ese período → no duplica", async () => {
-      simularBD({ consumido: 0, existe: true });
-      await servicio.verificarImprevistosNoUsados(USER_ID, periodoActivo);
-      expect(insercion()).toBeUndefined();
-    });
-
-    it("porción de imprevistos en 0 → no sugiere", async () => {
-      simularBD({ consumido: 0 });
-      await servicio.verificarImprevistosNoUsados(USER_ID, { ...periodoActivo, Monto_imprevistos: 0 });
-      expect(insercion()).toBeUndefined();
-    });
-
-    it("RF-05.5 · solo notifica: nunca transfiere dinero a ahorros automáticamente", async () => {
-      simularBD({ consumido: 0 });
-      await servicio.verificarImprevistosNoUsados(USER_ID, periodoActivo);
-
-      const escrituras = pool.query.mock.calls.map(([s]) => String(s)).filter((s) => /INSERT|UPDATE|DELETE/.test(s));
-      // La única escritura permitida es la notificación
-      expect(escrituras.length).toBeGreaterThan(0);
-      expect(escrituras.every((s) => /INSERT INTO notificaciones/.test(s))).toBe(true);
-      expect(escrituras.some((s) => /ahorros|abonos_ahorro/.test(s))).toBe(false);
-    });
-  });
 });

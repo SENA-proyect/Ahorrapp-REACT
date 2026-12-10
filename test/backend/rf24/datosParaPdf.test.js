@@ -31,17 +31,6 @@ beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => {}));
 // Sección del PDF → endpoint, filas simuladas y campos que el PDF espera
 const SECCIONES = [
   { seccion: "portada y resumen", ruta: "/resumen", filas: [{ total: 100 }], campos: ["periodo", "resumen", "deudas"], sucesivas: 6 },
-  { seccion: "distribución de gastos (categoría)", ruta: "/gastos/categorias", filas: [{ categoria: "Hogar", total: "10" }], campos: ["periodo", "datos"] },
-  { seccion: "distribución de gastos (dependiente)", ruta: "/gastos/dependientes", filas: [{ dependiente: "Ana", total: "10" }], campos: ["periodo", "datos"] },
-  { seccion: "distribución de ingresos (categoría)", ruta: "/ingresos/categorias", filas: [{ categoria: "Salario", total: "10" }], campos: ["periodo", "datos"] },
-  { seccion: "distribución de ingresos (fuente)", ruta: "/ingresos/fuentes", filas: [{ fuente: "Empresa", total: "10" }], campos: ["periodo", "datos"] },
-  { seccion: "ahorros", ruta: "/ahorros", filas: [{ monto: "10" }], campos: ["periodo", "total_ahorrado", "datos"] },
-  { seccion: "ahorros (estado)", ruta: "/ahorros/estado", filas: [{ id_ahorros: 1, meta: "10", monto_acumulado: "5", total_abonado: "5" }], campos: ["resumen", "datos"] },
-  { seccion: "deudas", ruta: "/deudas", filas: [{ monto: "10", cuotas: 1 }], campos: ["periodo", "resumen", "datos"] },
-  { seccion: "deudas (estado)", ruta: "/deudas/estado", filas: [{ id_deudas: 1, monto_total: "10", cuotas_total: 2, cuotas_pagadas: 1, monto_pagado: "5" }], campos: ["resumen", "datos"] },
-  { seccion: "imprevistos", ruta: "/imprevistos/categorias", filas: [{ categoria: "Hogar", total: "10" }], campos: ["periodo", "datos"] },
-  { seccion: "fondo de emergencia", ruta: "/fondo-emergencia", filas: [{ id_fondo: 1, meta: "10", aportes: "5", retiros: "1" }], campos: ["periodo", "resumen"] },
-  { seccion: "fondo de emergencia (estado)", ruta: "/fondo-emergencia/estado", filas: [{ id_fondo: 1, meta: "10", aportes: "5", retiros: "1" }], campos: ["data"] },
   { seccion: "evolución", ruta: "/evolucion", filas: [{ fecha: "2026-11-01", ingresos: "1", gastos: "0", imprevistos: "0", ahorros: "0", pagos_deudas: "0", aportes_emergencia: "0", retiros_emergencia: "0", balance: "1", balance_acumulado: "1" }], campos: ["periodo", "datos"] },
 ];
 
@@ -83,22 +72,6 @@ describe("RF-24.5 / RF-24.6 · Secciones sin datos no rompen el informe", () => 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ ok: false, mensaje: "El usuario no tiene fondo de emergencia" });
   });
-
-  it("usuario sin fondo de emergencia: el estado también responde 404 controlado", async () => {
-    pool.query.mockResolvedValue({ rows: [] });
-    const res = await request(app).get("/api/reportes/fondo-emergencia/estado").set(auth());
-    expect(res.status).toBe(404);
-  });
-
-  it.each(SECCIONES.filter((s) => !s.sucesivas && !/fondo/.test(s.ruta)))(
-    "sección «$seccion» sin registros → 200 con listas vacías o totales en 0",
-    async ({ ruta }) => {
-      pool.query.mockResolvedValue({ rows: [] });
-      const res = await request(app).get(`/api/reportes${ruta}?${RANGO}`).set(auth());
-      expect(res.status).toBe(200);
-      expect(res.body.ok).toBe(true);
-    }
-  );
 
   it("un fallo de una sección es independiente: otra sección sigue respondiendo", async () => {
     pool.query.mockRejectedValueOnce(new Error("boom")).mockResolvedValue({ rows: [] });

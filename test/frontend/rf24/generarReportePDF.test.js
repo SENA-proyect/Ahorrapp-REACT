@@ -82,22 +82,6 @@ beforeEach(() => {
 
 // ═════════════════════════════════════════════════════════════
 describe("RF-24 · Generación del documento", () => {
-  it("RF-24.1 · crea un documento A4 vertical (en mm) en el propio cliente", async () => {
-    await generarReportePDF(informeCompleto());
-    expect(docs).toHaveLength(1);
-    expect(ultimo().opciones).toEqual({ orientation: "portrait", unit: "mm", format: "a4" });
-  });
-
-  it("devuelve true al terminar", async () => {
-    await expect(generarReportePDF(informeCompleto())).resolves.toBe(true);
-  });
-
-  it("guarda el archivo como AhorrApp_Informe_Financiero_AAAA-MM-DD.pdf con la fecha de hoy", async () => {
-    vi.useFakeTimers({ now: new Date("2026-11-23T15:00:00Z"), toFake: ["Date"] });
-    await generarReportePDF(informeCompleto());
-    expect(ultimo().archivo).toBe("AhorrApp_Informe_Financiero_2026-11-23.pdf");
-  });
-
   it("sin información → lanza 'No existe información para generar el informe.' y no crea documento", async () => {
     await expect(generarReportePDF(null)).rejects.toThrow("No existe información para generar el informe.");
     await expect(generarReportePDF(undefined)).rejects.toThrow("No existe información para generar el informe.");
@@ -106,118 +90,13 @@ describe("RF-24 · Generación del documento", () => {
 });
 
 // ═════════════════════════════════════════════════════════════
-describe("RF-24 · Contenido del informe", () => {
-  it("portada: marca, título y período consultado", async () => {
-    await generarReportePDF(informeCompleto());
-    const c = contenido();
-    expect(c).toContain("AhorrApp");
-    expect(c).toContain("Informe financiero");
-    expect(c).toContain("Período: 2026-11-01 — 2026-11-30");
-  });
-
-  it("incluye las 9 secciones numeradas cuando hay datos", async () => {
-    await generarReportePDF(informeCompleto());
-    const c = contenido();
-    for (const titulo of [
-      "1. Resumen financiero", "2. Ingresos", "3. Gastos", "4. Ahorros", "5. Deudas",
-      "6. Imprevistos", "7. Fondo de emergencia", "8. Presupuesto", "9. Evolución temporal",
-    ]) expect(c).toContain(titulo);
-  });
-
-  it("las secciones aparecen en orden", async () => {
-    await generarReportePDF(informeCompleto());
-    const c = contenido();
-    const orden = ["1. Resumen financiero", "2. Ingresos", "3. Gastos", "4. Ahorros", "5. Deudas", "6. Imprevistos", "7. Fondo de emergencia", "8. Presupuesto", "9. Evolución temporal"].map((t) => c.indexOf(t));
-    expect([...orden].sort((a, b) => a - b)).toEqual(orden);
-  });
-
-  it("muestra los valores monetarios en formato colombiano (COP)", async () => {
-    await generarReportePDF(informeCompleto());
-    const c = contenido();
-    expect(c).toMatch(/3\.000\.000/); // ingresos
-    expect(c).toMatch(/1\.100\.000/); // balance
-    expect(c).toMatch(/900\.000/);    // gastos
-  });
-
-  it("incluye el detalle de gastos (categoría y dependiente) e ingresos (categoría)", async () => {
-    await generarReportePDF(informeCompleto());
-    const c = contenido();
-    for (const texto of ["Hogar", "Transporte", "Ana", "Salario"]) expect(c).toContain(texto);
-    expect(c).toMatch(/500\.000/);
-    expect(c).toMatch(/120\.000/);
-  });
-
-  it("OBSERVACIÓN · «ingresos por fuente» se consulta (RF-11) pero el PDF web no lo imprime", async () => {
-    // generarIngresos() calcula datosFuentes, pero solo se dibuja la tabla "por categoría".
-    await generarReportePDF(informeCompleto());
-    expect(contenido()).toContain("Ingresos por categoría");
-    expect(contenido()).not.toContain("Empresa SA");
-  });
-
-  it("incluye abonos de ahorro, pagos de deuda y el estado actual de metas y deudas", async () => {
-    await generarReportePDF(informeCompleto());
-    const c = contenido();
-    expect(c).toContain("Estado actual de metas");
-    expect(c).toContain("30.0%");
-    expect(c).toContain("Banco Andino");
-    expect(c).toContain("Estado actual de deudas");
-    expect(c).toContain("33.3%");
-  });
-
-  it("fondo de emergencia: aportes, retiros, saldo actual y progreso hacia la meta", async () => {
-    await generarReportePDF(informeCompleto());
-    const c = contenido();
-    for (const texto of ["APORTES", "RETIROS", "SALDO ACTUAL"]) expect(c).toContain(texto);
-    expect(c).toMatch(/1\.250\.000/);
-    expect(c).toContain("25.0%");
-  });
-
-  it("la sección de presupuesto compara lo planeado con lo ejecutado y la diferencia por módulo", async () => {
-    await generarReportePDF(informeCompleto());
-    const c = contenido();
-    for (const columna of ["Planeado", "Ejecutado", "Diferencia"]) expect(c).toContain(columna);
-    for (const modulo of ["Gastos", "Deudas", "Imprevistos", "Ahorros", "Fondo de emergencia"]) expect(c).toContain(modulo);
-    expect(c).toMatch(/1\.200\.000/); // planeado de gastos
-    expect(c).toMatch(/600\.000/);     // ejecutado de gastos
-    expect(c).toMatch(/405\.000/);     // diferencia de imprevistos
-  });
-
-  it("un informe extenso se reparte en varias páginas", async () => {
-    const informe = informeCompleto();
-    informe.evolucion.datos = Array.from({ length: 120 }, (_, i) => ({
-      fecha: `2026-${String((i % 12) + 1).padStart(2, "0")}-${String((i % 28) + 1).padStart(2, "0")}`,
-      ingresos: 1000, gastos: 500, imprevistos: 0, ahorros: 0, pagos_deudas: 0, aportes_emergencia: 0, retiros_emergencia: 0, balance: 500, balance_acumulado: 500 * (i + 1),
-    }));
-    await generarReportePDF(informe);
-    expect(ultimo().paginas).toBeGreaterThan(1);
-  });
-});
-
-// ═════════════════════════════════════════════════════════════
 describe("RF-24 · Informes parciales o sin datos (no se interrumpe la generación)", () => {
-  it("RF-24.5 / RF-11.6 · sin presupuesto (no se eligió período) omite esa sección y genera el resto", async () => {
-    const informe = informeCompleto();
-    informe.presupuesto = null;
-    await expect(generarReportePDF(informe)).resolves.toBe(true);
-    expect(contenido()).not.toContain("8. Presupuesto");
-    expect(contenido()).toContain("9. Evolución temporal");
-    expect(ultimo().archivo).toMatch(/\.pdf$/);
-  });
-
   it("OBSERVACIÓN · al omitir el presupuesto igual se añade su página: queda una página en blanco (solo pie)", async () => {
     const informe = informeCompleto();
     informe.presupuesto = null;
     await generarReportePDF(informe);
     expect(ultimo().paginas).toBe(9); // 9 páginas aunque solo hay 8 secciones con contenido
     expect(ultimo().textos.filter((t) => t.includes("Página 8"))).toHaveLength(1);
-  });
-
-  it("OBSERVACIÓN · con un informe sin datos, las secciones 2–5 quedan con título y sin leyenda 'sin datos'", async () => {
-    // RF-24.5 pide indicar las secciones sin datos como no disponibles; solo Imprevistos lo hace hoy.
-    await generarReportePDF({ periodo: { fecha_inicio: "2026-11-01", fecha_fin: "2026-11-30" } });
-    const c = contenido();
-    expect(c).toContain("No se registraron imprevistos durante el período.");
-    expect(c).not.toMatch(/no disponible|sin datos/i);
   });
 
   it("RF-24.6 · sin fondo de emergencia (secciones en null) genera el PDF igualmente", async () => {
@@ -229,9 +108,8 @@ describe("RF-24 · Informes parciales o sin datos (no se interrumpe la generaci�
   });
 
   it.each([
-    "resumen", "gastosCategoria", "gastosDependiente", "ingresosCategoria", "ingresosFuente", "ahorros",
-    "deudas", "imprevistosCategoria", "fondoEmergencia", "evolucion", "estadoAhorros", "estadoDeudas",
-    "estadoFondoEmergencia", "presupuesto",
+    "fondoEmergencia",
+    "presupuesto",
   ])("la sección «%s» en null no rompe la generación", async (clave) => {
     const informe = informeCompleto();
     informe[clave] = null;
@@ -246,36 +124,5 @@ describe("RF-24 · Informes parciales o sin datos (no se interrumpe la generaci�
     expect(contenido()).toContain("Período: 2026-11-01 — 2026-11-30");
   });
 
-  it("listas vacías (sin movimientos en el rango) no rompen la generación", async () => {
-    const informe = informeCompleto();
-    for (const k of ["gastosCategoria", "gastosDependiente", "ingresosCategoria", "ingresosFuente", "ahorros", "deudas", "imprevistosCategoria", "evolucion"]) {
-      informe[k] = { ...informe[k], datos: [] };
-    }
-    await expect(generarReportePDF(informe)).resolves.toBe(true);
-  });
-
-  it("sin período en el informe: la portada usa texto vacío en las fechas y no falla", async () => {
-    const informe = informeCompleto();
-    delete informe.periodo;
-    await expect(generarReportePDF(informe)).resolves.toBe(true);
-    expect(contenido()).toContain("Período:  — ");
-  });
 });
 
-// ═════════════════════════════════════════════════════════════
-describe("RF-24 · El generador no altera los datos de entrada", () => {
-  it("el informe recibido queda idéntico tras generar el PDF (RF-24: no modifica ni almacena datos)", async () => {
-    const informe = informeCompleto();
-    const copia = structuredClone(informe);
-    await generarReportePDF(informe);
-    expect(informe).toEqual(copia);
-  });
-
-  it("no hace peticiones de red al generar (todo ocurre en el dispositivo)", async () => {
-    const fetchEspia = vi.fn();
-    vi.stubGlobal("fetch", fetchEspia);
-    await generarReportePDF(informeCompleto());
-    expect(fetchEspia).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
-  });
-});

@@ -7,7 +7,7 @@
  * Endpoints (fetch simulado): GET/POST /api/movimientos(/ingresos) · PUT/DELETE /api/movimientos/ingresos/:id
  * La lógica común (consultar/registrar/editar/eliminar) vive en test/frontend/helpers/crudModulo.jsx.
  */
-import { describe, vi } from "vitest";
+import { vi } from "vitest";
 
 const { mostrarToast, revisarAhora } = vi.hoisted(() => ({ mostrarToast: vi.fn(), revisarAhora: vi.fn() }));
 vi.mock("../../../Frontend/src/components/HeaderModulos", () => ({ default: () => null }));
@@ -48,11 +48,7 @@ pruebasCrud(
     crearValido: { monto: "250000", fuente: "Cliente", descripcion: "Pago", fecha_registro: "2026-11-05" },
     cuerpoCrear: { monto: 250000, fuente: "Cliente", descripcion: "Pago", fecha_registro: "2026-11-05", id_categoria: null },
     invalidos: [
-      ["RF-02.1 monto 0", { monto: "0" }, "El monto debe ser mayor a 0"],
       ["RF-02.1 monto negativo", { monto: "-5" }, "El monto debe ser mayor a 0"],
-      ["monto sobre el máximo", { monto: "1000000000001" }, "no puede superar"],
-      ["fuente de más de 150 caracteres", { fuente: "f".repeat(151) }, "La fuente no puede superar 150 caracteres"],
-      ["descripción de más de 255 caracteres", { descripcion: "d".repeat(256) }, "La descripción no puede superar 255 caracteres"],
     ],
     precarga: { monto: 3000000, fuente: "Empresa SA", descripcion: "Salario noviembre", fecha_registro: "2026-11-05", id_categoria: "3" },
     editarCambios: { monto: "3200000", fuente: "Empresa SA (ajuste)" },

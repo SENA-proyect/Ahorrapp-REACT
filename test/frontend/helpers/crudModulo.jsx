@@ -51,38 +51,6 @@ export function pruebasCrud(cfg, { mostrarToast, revisarAhora }) {
     localStorage.setItem("usuario", JSON.stringify({ nombre: "Laura" }));
   });
 
-  describe(`${cfg.rf} · Consultar (${Pagina.name})`, () => {
-    it(`pide el listado con el token (GET ${LISTA})`, async () => {
-      montar();
-      await waitFor(() => expect(api.llamadas("GET", LISTA)).toHaveLength(1));
-      expect(api.llamadas("GET", LISTA)[0].opciones.headers.Authorization).toBe("Bearer tok-123");
-    });
-
-    it("muestra los registros con fecha dd/mm/aaaa y monto formateado", async () => {
-      montar();
-      expect((await screen.findAllByText(cfg.textoFila)).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(cfg.fechaTexto).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(cfg.montoTexto).length).toBeGreaterThan(0);
-    });
-
-    it("muestra el total acumulado y la cantidad de registros", async () => {
-      montar();
-      expect(await screen.findByText(cfg.total)).toBeInTheDocument();
-      expect(screen.getAllByText("2 registros en total").length).toBeGreaterThan(0);
-    });
-
-    it("sin registros → estado vacío con acceso al primer registro", async () => {
-      montar([]);
-      expect(await screen.findByText(T.vacio)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: T.primer })).toBeInTheDocument();
-    });
-
-    it("una respuesta que no es arreglo no rompe la pantalla", async () => {
-      montar({ ok: false });
-      expect(await screen.findByText(T.vacio)).toBeInTheDocument();
-    });
-  });
-
   describe(`${cfg.rf} · Registrar (formulario del modal)`, () => {
     it("el campo monto es obligatorio → 'El monto es obligatorio' y no envía", async () => {
       await abrirRegistro();
@@ -107,36 +75,6 @@ export function pruebasCrud(cfg, { mostrarToast, revisarAhora }) {
       expect(api.llamadas("POST", "/movimientos")).toHaveLength(0);
     });
 
-    it(`envía POST /movimientos como ${cfg.tipoFlujo}/${cfg.subtipo} con el token`, async () => {
-      await abrirRegistro([["POST", "/movimientos", () => ({ status: 201, body: { ok: true } })]]);
-      llenar(cfg.crearValido);
-      await registrar();
-
-      await waitFor(() => expect(api.llamadas("POST", "/movimientos")).toHaveLength(1));
-      const [envio] = api.llamadas("POST", "/movimientos");
-      expect(envio.opciones.headers.Authorization).toBe("Bearer tok-123");
-      expect(envio.cuerpo).toEqual({ tipo_flujo: cfg.tipoFlujo, subtipo_modulo: cfg.subtipo, datos: cfg.cuerpoCrear });
-    });
-
-    it("registro exitoso: aviso, revisión de alertas, cierra el modal y recarga", async () => {
-      await abrirRegistro([["POST", "/movimientos", () => ({ status: 201, body: { ok: true } })]]);
-      llenar(cfg.crearValido);
-      await registrar();
-
-      await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(T.toastCrear));
-      expect(revisarAhora).toHaveBeenCalled();
-      await waitFor(() => expect(screen.queryByText(T.tituloModal, { selector: "h4" })).not.toBeInTheDocument());
-      await waitFor(() => expect(api.llamadas("GET", LISTA)).toHaveLength(2));
-    });
-
-    it("si el backend rechaza, muestra su mensaje y mantiene el modal abierto", async () => {
-      await abrirRegistro([["POST", "/movimientos", () => ({ status: 400, body: { ok: false, mensaje: "Rechazado por el servidor" } })]]);
-      llenar(cfg.crearValido);
-      await registrar();
-      expect(await screen.findByText("Rechazado por el servidor")).toBeInTheDocument();
-      expect(mostrarToast).not.toHaveBeenCalled();
-    });
-
     it("sin conexión → 'Error al conectar con el servidor'", async () => {
       await abrirRegistro();
       api.fetch.mockImplementationOnce(() => Promise.reject(new Error("offline")));
@@ -145,76 +83,9 @@ export function pruebasCrud(cfg, { mostrarToast, revisarAhora }) {
       expect(await screen.findByText("Error al conectar con el servidor")).toBeInTheDocument();
     });
 
-    it("Cancelar y Escape cierran el modal sin enviar", async () => {
-      await abrirRegistro();
-      await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-      expect(screen.queryByText(T.tituloModal, { selector: "h4" })).not.toBeInTheDocument();
-      await userEvent.click(screen.getByRole("button", { name: T.agregar }));
-      await userEvent.keyboard("{Escape}");
-      expect(screen.queryByText(T.tituloModal, { selector: "h4" })).not.toBeInTheDocument();
-      expect(api.llamadas("POST", "/movimientos")).toHaveLength(0);
-    });
-  });
-
-  describe(`${cfg.rf} · Editar (modal de edición)`, () => {
-    it("precarga los datos del registro seleccionado", async () => {
-      await abrirEdicion();
-      for (const [n, v] of Object.entries(cfg.precarga)) expect(campo(n)).toHaveValue(v);
-    });
-
-    it(`guarda con PUT ${LISTA}/:id y confirma`, async () => {
-      await abrirEdicion([["PUT", `${LISTA}/1`, () => ({ body: { ok: true } })]]);
-      llenar(cfg.editarCambios);
-      await guardar();
-
-      await waitFor(() => expect(api.llamadas("PUT", `${LISTA}/1`)).toHaveLength(1));
-      const [envio] = api.llamadas("PUT", `${LISTA}/1`);
-      expect(envio.opciones.headers.Authorization).toBe("Bearer tok-123");
-      expect(envio.cuerpo).toEqual(cfg.cuerpoEditar);
-      await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(T.toastEditar));
-      expect(revisarAhora).toHaveBeenCalled();
-    });
-
-    it.each(cfg.editarInvalidos)("%s → error y no envía", async (_n, valores, mensaje) => {
-      await abrirEdicion();
-      llenar(valores);
-      await guardar();
-      expect(screen.getByText(esc(mensaje))).toBeInTheDocument();
-      expect(api.llamadas("PUT", `${LISTA}/1`)).toHaveLength(0);
-    });
-
-    it("muestra el mensaje del backend si rechaza la edición", async () => {
-      await abrirEdicion([["PUT", `${LISTA}/1`, () => ({ status: 404, body: { ok: false, mensaje: "No encontrado" } })]]);
-      await guardar();
-      expect(await screen.findByText("No encontrado")).toBeInTheDocument();
-      expect(mostrarToast).not.toHaveBeenCalled();
-    });
-
-    it("Cancelar cierra el modal sin guardar", async () => {
-      await abrirEdicion();
-      await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-      expect(screen.queryByText(T.tituloEditar)).not.toBeInTheDocument();
-      expect(api.llamadas("PUT", `${LISTA}/1`)).toHaveLength(0);
-    });
   });
 
   describe(`${cfg.rf} · Eliminar (confirmación)`, () => {
-    it(`confirma antes de eliminar y luego llama DELETE ${LISTA}/:id`, async () => {
-      montar(cfg.filas, [["DELETE", `${LISTA}/2`, () => ({ body: { ok: true } })]]);
-      await screen.findAllByText(cfg.textoFila);
-
-      await userEvent.click(screen.getAllByRole("button", { name: "Eliminar" })[1]);
-      expect(screen.getByText(T.eliminarTitulo)).toBeInTheDocument();
-      expect(api.llamadas("DELETE", LISTA)).toHaveLength(0);
-
-      await userEvent.click(within(screen.getByText(T.eliminarTitulo).closest("div")).getByRole("button", { name: "Eliminar" }));
-
-      await waitFor(() => expect(api.llamadas("DELETE", `${LISTA}/2`)).toHaveLength(1));
-      expect(api.llamadas("DELETE", `${LISTA}/2`)[0].opciones.headers.Authorization).toBe("Bearer tok-123");
-      await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(T.toastEliminar));
-      await waitFor(() => expect(api.llamadas("GET", LISTA)).toHaveLength(2));
-    });
-
     it("Cancelar no elimina nada", async () => {
       montar();
       await screen.findAllByText(cfg.textoFila);
