@@ -52,3 +52,25 @@ foreach ($f in $archivos) {
   '```' | Out-File diff_lote2.md -Append -Encoding utf8
 }
 ```
+seguido de eso ( y realizar las respectivas correcciones) ejecute el siguiente comando:
+
+```js
+$archivos = @(
+  "Frontend/src/pages/PanelAdmin.jsx",
+  "Frontend/src/pages/PanelUsuarios.jsx",
+  "Frontend/src/pages/PanelDependientes.jsx",
+  "Frontend/src/pages/PanelHistorial.jsx",
+  "Frontend/src/components/Micuenta.jsx",
+  "Frontend/src/pages/OlvidarContrasena.jsx",
+  "Frontend/src/pages/IngresoNuevaContrasena.jsx",
+  "Frontend/src/pages/VerificacionCorreo.jsx"
+)
+
+"# Lote 3 - Diff funcional..Juan`n" | Out-File diff_lote3.md -Encoding utf8
+foreach ($f in $archivos) {
+  "`n## $f`n" | Out-File diff_lote3.md -Append -Encoding utf8
+  '```diff' | Out-File diff_lote3.md -Append -Encoding utf8
+  git diff funcional..Juan -- $f | Out-File diff_lote3.md -Append -Encoding utf8
+  '```' | Out-File diff_lote3.md -Append -Encoding utf8
+}
+```
