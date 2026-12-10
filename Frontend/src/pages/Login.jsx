@@ -5,14 +5,21 @@ import { loginUser, loginWithGoogle } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-// Mínimo 8 caracteres, al menos 1 mayúscula, 1 minúscula, 1 número y 1 símbolo
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,64}$/;
 // Solo letras (con acentos/ñ) y espacios, entre 2 y 50 caracteres
 const NAME_REGEX = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]{2,50}$/;
 
 const isValidEmail = (value) => EMAIL_REGEX.test(value.trim());
-const isStrongPassword = (value) => PASSWORD_REGEX.test(value);
 const isValidName = (value) => NAME_REGEX.test(value.trim());
+
+const isStrongPassword = (value) => {
+  if (typeof value !== "string") return false;
+  if (value.length < 8 || value.length > 64) return false;
+  if (!/[a-z]/.test(value)) return false;
+  if (!/[A-Z]/.test(value)) return false;
+  if (!/\d/.test(value)) return false;
+  if (!/[^A-Za-z0-9]/.test(value)) return false;
+  return true;
+};
 
 const PASSWORD_HINT =
   "Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo (ej. !@#$%).";
@@ -430,7 +437,6 @@ export default function Login() {
                     required
                     minLength={8}
                     maxLength={64}
-                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,64}"
                     title={PASSWORD_HINT}
                     autoComplete="new-password"
 // pattern: expresión regular que exige contraseña fuerte (min./mayús./número/símbolo, 8-64 caracteres);

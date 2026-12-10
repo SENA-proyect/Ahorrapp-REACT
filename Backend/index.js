@@ -23,6 +23,8 @@ const { iniciarUmbralesJob } = require("./src/service/jobs/UmbralesJob");
 
 const app = express();
 
+
+app.disable('x-powered-by');
 // ================================
 // MIDDLEWARES
 // ================================
