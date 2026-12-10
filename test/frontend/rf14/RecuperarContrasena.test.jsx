@@ -61,20 +61,24 @@ describe("RF-14 · Recuperar contraseña", () => {
     mockForgotPassword.mockResolvedValue({ ok: true });
     mockVerifyResetCode.mockResolvedValue({ resetToken: "reset-token-test" });
     mockResetPassword.mockResolvedValue({ ok: true });
-    renderRecoveryFlow();
+    const { container } = renderRecoveryFlow();
 
     await user.type(screen.getByPlaceholderText("tu@correo.com"), "ana@example.com");
     await user.click(screen.getByRole("button", { name: "Enviar código" }));
+    
     expect(await screen.findByText("Verificar tu identidad")).toBeTruthy();
     expect(mockForgotPassword).toHaveBeenCalledWith("ana@example.com");
 
-    const codeFields = screen.getAllByRole("textbox");
+    // Buscamos los inputs de OTP de forma robusta
+    const codeFields = container.querySelectorAll('input[maxlength="1"]');
     expect(codeFields).toHaveLength(6);
+    
     for (const [index, digit] of [..."123456"].entries()) {
       fireEvent.change(codeFields[index], { target: { value: digit } });
     }
 
     await user.click(screen.getByRole("button", { name: "Verificar código" }));
+    
     expect(await screen.findByRole("heading", { name: "Nueva contraseña" })).toBeTruthy();
     expect(mockVerifyResetCode).toHaveBeenCalledWith("ana@example.com", "123456");
 
@@ -95,14 +99,22 @@ describe("RF-14 · Recuperar contraseña", () => {
     mockVerifyResetCode.mockRejectedValue({
       response: { data: { mensaje: "Código inválido" } },
     });
-    renderRecoveryFlow();
+    const { container } = renderRecoveryFlow();
 
     await user.type(screen.getByPlaceholderText("tu@correo.com"), "ana@example.com");
     await user.click(screen.getByRole("button", { name: "Enviar código" }));
-    const codeFields = await screen.findAllByRole("textbox");
+    
+    // Esperamos a que se renderice la pantalla de verificación
+    await screen.findByText("Verificar tu identidad");
+
+    // Buscamos los inputs de OTP directamente en el contenedor
+    const codeFields = container.querySelectorAll('input[maxlength="1"]');
+    expect(codeFields).toHaveLength(6);
+
     for (const [index, digit] of [..."000000"].entries()) {
       fireEvent.change(codeFields[index], { target: { value: digit } });
     }
+    
     await user.click(screen.getByRole("button", { name: "Verificar código" }));
 
     expect(await screen.findByText("Código inválido")).toBeTruthy();

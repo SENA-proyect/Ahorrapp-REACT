@@ -25,7 +25,10 @@ describe('Mi Cuenta (Frontend)', () => {
 
   it('debe mostrar error si el correo es inválido', async () => {
     fireEvent.change(screen.getByDisplayValue('juan@correo.com'), { target: { value: 'correo-invalido' } });
-    fireEvent.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+    
+    // FIX: Disparamos el submit del formulario en lugar de hacer click en el botón
+    const form = screen.getByRole('button', { name: /Guardar cambios/i }).closest('form');
+    fireEvent.submit(form);
 
     await waitFor(() => {
       expect(screen.getByText('Ingresa un correo electrónico válido')).toBeInTheDocument();
@@ -37,7 +40,10 @@ describe('Mi Cuenta (Frontend)', () => {
     api.actualizarMiPerfil.mockResolvedValueOnce({});
 
     fireEvent.change(screen.getByDisplayValue('Juan'), { target: { value: 'Pedro' } });
-    fireEvent.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+    
+    // FIX: Disparamos el submit del formulario
+    const form = screen.getByRole('button', { name: /Guardar cambios/i }).closest('form');
+    fireEvent.submit(form);
 
     await waitFor(() => {
       expect(api.actualizarMiPerfil).toHaveBeenCalledWith({
@@ -53,7 +59,10 @@ describe('Mi Cuenta (Frontend)', () => {
     fireEvent.change(campos[0], { target: { value: 'ActualPass1!' } });
     fireEvent.change(campos[1], { target: { value: 'Password123!' } });
     fireEvent.change(campos[2], { target: { value: 'Distinta456!' } });
-    fireEvent.click(screen.getByRole('button', { name: /Cambiar contraseña/i }));
+    
+    // FIX: Disparamos el submit del formulario de contraseñas
+    const form = screen.getByRole('button', { name: /Cambiar contraseña/i }).closest('form');
+    fireEvent.submit(form);
 
     await waitFor(() => {
       expect(screen.getByText('Las contraseñas nuevas no coinciden')).toBeInTheDocument();

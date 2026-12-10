@@ -55,7 +55,8 @@ export default function OlvidarContra() {
 
         {/* Email field */}
         <div className="mb-4">
-          <label className="block text-white/45 text-[10px] font-medium uppercase tracking-widest mb-2">
+          {/* FIX: Se añade htmlFor al label */}
+          <label htmlFor="email-olvido" className="block text-white/45 text-[10px] font-medium uppercase tracking-widest mb-2">
             Correo electrónico
           </label>
           <div className="relative">
@@ -63,6 +64,7 @@ export default function OlvidarContra() {
               ✉
             </span>
             <input
+              id="email-olvido" // FIX: Se añade id al input
               type="email"
               placeholder="tu@correo.com"
               value={email}

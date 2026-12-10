@@ -6,16 +6,14 @@ const isOperationId = (value) => typeof value === 'string' &&
 function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
+    // localeCompare asegura un orden alfabético estable y determinista
+    return Object.fromEntries(Object.keys(value).sort((a, b) => a.localeCompare(b)).map(key => [key, canonical(value[key])]));
   }
   return value;
 }
 
 async function reserve(connection, owner, operationId, payload) {
   const fingerprint = createHash('sha256').update(JSON.stringify(canonical(payload))).digest('hex');
-  // Bloqueo transaccional compartido por todas las instancias del backend.
-  // Una colisión del hash solo serializa operaciones distintas; la búsqueda
-  // compara el UUID completo. No requiere tablas ni índices nuevos.
   await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
   const lock = createHash('sha256').update(operationId.toLowerCase()).digest().readInt32BE(0);
   await connection.query('SELECT pg_advisory_xact_lock($1::int, $2::int)', [owner, lock]);
@@ -32,8 +30,6 @@ async function reserve(connection, owner, operationId, payload) {
 
 async function confirm(connection, owner, operationId, response, payload) {
   const request_hash = createHash('sha256').update(JSON.stringify(canonical(payload))).digest('hex');
-  // Registro técnico en la tabla de historial YA existente. Se confirma en la
-  // misma transacción que el movimiento y permanece después de eliminarlo.
   await connection.query(
     'INSERT INTO historial (id_usuario, accion, detalles) VALUES ($1, $2, $3)',
     [owner, action(operationId), JSON.stringify({ request_hash, respuesta: response })]);

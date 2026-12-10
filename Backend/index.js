@@ -108,14 +108,21 @@ process.on("unhandledRejection", (motivo) => {
 // ================================
 // SERVIDOR
 // ================================
+// ... todo tu código anterior (imports, rutas, middlewares, etc.) ...
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Servidor AhorrApp ejecutándose en el puerto ${PORT}`);
+// 1. Si se ejecuta directo (producción/local), arranca el servidor con los Jobs
+if (require.main === module) {
+    app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Servidor AhorrApp ejecutándose en el puerto ${PORT}`);
+        
+        iniciarEliminacionCuentasJob();
+        iniciarVencimientosJob();
+        iniciarUmbralesJob();
+        iniciarJobDeudas();
+    });
+}
 
-    iniciarEliminacionCuentasJob();
-    iniciarVencimientosJob();
-    iniciarUmbralesJob();
-    iniciarJobDeudas();
-});
+// 2. Exporta la app para que Supertest pueda usarla sin levantar el puerto
+module.exports = app;

@@ -229,11 +229,13 @@ export default function Reportes() {
           <div className="grid gap-5 md:grid-cols-3">
 
             <div>
-              <label className="mb-2 block text-sm text-gray-400">
+              {/* FIX: htmlFor e id en Fecha inicial */}
+              <label htmlFor="fecha-inicial" className="mb-2 block text-sm text-gray-400">
                 Fecha inicial
               </label>
 
               <input
+                id="fecha-inicial"
                 type="date"
                 value={fechaInicio}
                 onChange={(e) => setFechaInicio(e.target.value)}
@@ -242,11 +244,13 @@ export default function Reportes() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-gray-400">
+              {/* FIX: htmlFor e id en Fecha final */}
+              <label htmlFor="fecha-final" className="mb-2 block text-sm text-gray-400">
                 Fecha final
               </label>
 
               <input
+                id="fecha-final"
                 type="date"
                 value={fechaFin}
                 onChange={(e) => setFechaFin(e.target.value)}
@@ -255,11 +259,13 @@ export default function Reportes() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-gray-400">
+              {/* FIX: htmlFor e id en Presupuesto */}
+              <label htmlFor="presupuesto-id" className="mb-2 block text-sm text-gray-400">
                 Presupuesto
               </label>
 
               <select
+                id="presupuesto-id"
                 value={idPeriodo}
                 onChange={(e) => setIdPeriodo(e.target.value)}
                 disabled={cargandoPeriodos}

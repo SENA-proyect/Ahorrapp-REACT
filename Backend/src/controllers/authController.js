@@ -170,6 +170,9 @@ const loginWithGoogle = async (req, res) => {
     });
   }
 
+  // ✅ Instanciamos el cliente DENTRO de la función para que Jest pueda mockearlo
+  const googleOAuthClient = new OAuth2Client();
+
   let googleUser;
   try {
     const ticket = await googleOAuthClient.verifyIdToken({
@@ -508,7 +511,7 @@ const updateUsuario = async (req, res) => {
   const { Nombre, Apellido, Email } = req.body || {};
 
   try {
-    if (!id || isNaN(id)) {
+    if (!id || Number.isNaN(Number(id))) {
       return res.status(400).json({
         ok: false,
         mensaje: "ID inválido",
@@ -551,7 +554,7 @@ const actualizarRolUsuario = async (req, res) => {
   const { ID_rol } = req.body || {};
 
   try {
-    if (!id || isNaN(id)) {
+    if (!id || Number.isNaN(Number(id))) {
       return res.status(400).json({
         ok: false,
         mensaje: "ID inválido",
@@ -615,7 +618,7 @@ const deleteUsuario = async (req, res) => {
   const { id } = req.params;
 
   try {
-    if (!id || isNaN(id)) {
+    if (!id || Number.isNaN(Number(id))) {
       return res.status(400).json({
         ok: false,
         mensaje: "ID inválido",

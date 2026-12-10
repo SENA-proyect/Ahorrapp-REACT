@@ -61,10 +61,8 @@ function FormPerfil({ inicial, onGuardar, onCancelar, cargando, error }) {
   const [form, setForm] = useState(inicial || DEFAULTS)
 
   const suma = ['gastos', 'deudas', 'imprevistos', 'ahorros', 'emergencia']
-    .reduce((a, k) => a + (parseFloat(form[k]) || 0), 0)
+    .reduce((a, k) => a + (Number.parseFloat(form[k]) || 0), 0) // FIX: Number.parseFloat
 
-  // const handleChange = (e) => setForm(p => ({ ...p, [e.target.name]: e.target.value }))
-  // Dentro de FormPerfil — bloquea el día de corte a 1–28 mientras escribís
   const handleChange = (e) => {
     const { name, value } = e.target
     if (name === 'dia_corte') {
@@ -77,14 +75,15 @@ function FormPerfil({ inicial, onGuardar, onCancelar, cargando, error }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <label className={labelCls}>Nombre del perfil *</label>
-      <input className={inputCls} type="text" name="nombre" maxLength={LIMITES.nombrePresupuesto} placeholder="Ej: Perfil austero, Normal..." value={form.nombre} onChange={handleChange} />
+      {/* FIX: htmlFor e id en los labels/inputs */}
+      <label htmlFor="perfil-nombre" className={labelCls}>Nombre del perfil *</label>
+      <input id="perfil-nombre" className={inputCls} type="text" name="nombre" maxLength={LIMITES.nombrePresupuesto} placeholder="Ej: Perfil austero, Normal..." value={form.nombre} onChange={handleChange} />
 
-      <label className={labelCls}>Descripción</label>
-      <input className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcionPresupuesto} placeholder="Descripción opcional" value={form.descripcion} onChange={handleChange} />
+      <label htmlFor="perfil-descripcion" className={labelCls}>Descripción</label>
+      <input id="perfil-descripcion" className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcionPresupuesto} placeholder="Descripción opcional" value={form.descripcion} onChange={handleChange} />
 
-      <label className={labelCls}>Día de corte (1–31)</label>
-      <input className={inputCls} type="number" name="dia_corte" min="1" max="31" value={form.dia_corte} onChange={handleChange} />
+      <label htmlFor="perfil-dia-corte" className={labelCls}>Día de corte (1–31)</label>
+      <input id="perfil-dia-corte" className={inputCls} type="number" name="dia_corte" min="1" max="31" value={form.dia_corte} onChange={handleChange} />
 
       <p className={`${labelCls} mb-2`}>Distribución del presupuesto (%)</p>
 
@@ -146,13 +145,12 @@ export default function ModuloPresupuestos() {
   const [modalAjustar,  setModalAjustar]  = useState(false)
   const [confirmarId,   setConfirmarId]   = useState(null)
   const [confirmarCierre, setConfirmarCierre] = useState(false)
-  const [confirmarCambio, setConfirmarCambio] = useState(null) // id del perfil a activar, pendiente de cerrar período actual
+  const [confirmarCambio, setConfirmarCambio] = useState(null)
   const [cambiandoPerfil, setCambiandoPerfil] = useState(false)
   const [ingresoInput,  setIngresoInput]  = useState('')
   const [guardando,     setGuardando]     = useState(false)
   const [eliminando,    setEliminando]    = useState(false)
   const [errorModal,    setErrorModal]    = useState(null)
-  
 
   const cargar = async () => {
     setCargando(true)
@@ -160,41 +158,34 @@ export default function ModuloPresupuestos() {
       const [p, per] = await Promise.allSettled([getPerfilesPrespuesto(), getPeriodoActivo()])
       if (p.status === 'fulfilled') setPerfiles(p.value?.data ?? [])
       if (per.status === 'fulfilled') setPeriodo(per.value?.data ?? null)
-    } catch {}
+    } catch (err) {
+      console.error('Error cargando presupuestos:', err)
+    }
     finally { setCargando(false) }
   }
 
-  useEffect(() => { cargar() }, [])
+  // FIX: void cargar() para evitar promesa sin manejar
+  useEffect(() => { void cargar() }, [])
 
   const perfilActivo = useMemo(() => perfiles.find(p => p.Activo), [perfiles])
 
-  // ── Activar perfil ──
-  // const handleActivar = async (id) => {
-  //   try {
-  //     await activarPerfil(id)
-  //     cargar()
-  //   } catch (e) { alert(e.message) }
-  // }
-
- // ── Activar perfil ──
   const handleActivar = async (id) => {
     if (periodo) { setConfirmarCambio(id); return }
     try {
       await activarPerfil(id)
       const per = await getPeriodoActivo().catch(() => null)
-      await cargar()
+      await cargar() // FIX: await
       if (!per?.data) { setIngresoInput(''); setErrorModal(null); setModalAbrirPer(true) }
     } catch (e) { alert(e.message) }
   }
 
-  // ── Cerrar período actual + activar otro perfil, en un solo paso ──
   const handleCambiarPerfil = async () => {
     if (!confirmarCambio) return
     setCambiandoPerfil(true)
     try {
       await cerrarPeriodo()
       await activarPerfil(confirmarCambio)
-      await cargar()
+      await cargar() // FIX: await
       setConfirmarCambio(null)
       setIngresoInput('')
       setErrorModal(null)
@@ -206,18 +197,16 @@ export default function ModuloPresupuestos() {
     }
   }
 
-  // ── Eliminar perfil ──
   const handleEliminar = async () => {
     setEliminando(true)
     try {
       await eliminarPerfil(confirmarId)
       setConfirmarId(null)
-      cargar()
+      await cargar() // FIX: await
     } catch (e) { alert(e.message) }
     finally { setEliminando(false) }
   }
 
-  // ── Crear perfil ──
   const handleCrear = async (form) => {
     setErrorModal(null)
     const errForm = validarPerfilForm(form)
@@ -233,13 +222,12 @@ export default function ModuloPresupuestos() {
         Porcentaje_ahorros: Number(form.ahorros),
         Porcentaje_emergencia: Number(form.emergencia),
       })
-      if (data.ok) { setModalCrear(false); cargar() }
+      if (data.ok) { setModalCrear(false); await cargar() } // FIX: await
       else setErrorModal(data.mensaje || 'Error al crear')
     } catch { setErrorModal('Error al conectar con el servidor') }
     finally { setGuardando(false) }
   }
 
-  // ── Editar perfil ──
   const handleEditar = async (form) => {
     setErrorModal(null)
     const errForm = validarPerfilForm(form)
@@ -255,49 +243,48 @@ export default function ModuloPresupuestos() {
         Porcentaje_ahorros: Number(form.ahorros),
         Porcentaje_emergencia: Number(form.emergencia),
       })
-      if (data.ok) { setModalEditar(null); cargar() }
+      if (data.ok) { setModalEditar(null); await cargar() } // FIX: await
       else setErrorModal(data.mensaje || 'Error al editar')
     } catch { setErrorModal('Error al conectar con el servidor') }
     finally { setGuardando(false) }
   }
 
-  // ── Abrir período ──
   const handleAbrirPeriodo = async () => {
     setErrorModal(null)
     const errIngreso = validarMonto(ingresoInput, { nombre: 'El ingreso estimado', permitirCero: true })
     if (errIngreso) return setErrorModal(errIngreso)
-    const ingreso = parseFloat(ingresoInput)
+    const ingreso = Number.parseFloat(ingresoInput) // FIX: Number.parseFloat
     setGuardando(true)
     try {
       const data = await abrirPeriodo(ingreso)
-      if (data.ok) { setModalAbrirPer(false); setIngresoInput(''); cargar() }
+      if (data.ok) { setModalAbrirPer(false); setIngresoInput(''); await cargar() } // FIX: await
       else setErrorModal(data.mensaje || 'Error al abrir período')
     } catch { setErrorModal('Error al conectar con el servidor') }
     finally { setGuardando(false) }
   }
 
-  // ── Ajustar ingreso ──
   const handleAjustarIngreso = async () => {
     setErrorModal(null)
     const errIngreso = validarMonto(ingresoInput, { nombre: 'El ingreso estimado', permitirCero: true })
     if (errIngreso) return setErrorModal(errIngreso)
-    const ingreso = parseFloat(ingresoInput)
+    const ingreso = Number.parseFloat(ingresoInput) // FIX: Number.parseFloat
     setGuardando(true)
     try {
       const data = await ajustarIngresoPeriodo(ingreso)
-      if (data.ok) { setModalAjustar(false); setIngresoInput(''); cargar() }
+      if (data.ok) { setModalAjustar(false); setIngresoInput(''); await cargar() } // FIX: await
       else setErrorModal(data.mensaje || 'Error al ajustar')
     } catch { setErrorModal('Error al conectar con el servidor') }
     finally { setGuardando(false) }
   }
 
-  // ── Cerrar período ──
   const handleCerrarPeriodo = async () => {
     setGuardando(true)
     try {
       const data = await cerrarPeriodo()
-      if (data.ok) { setConfirmarCierre(false); cargar() }
-    } catch {}
+      if (data.ok) { setConfirmarCierre(false); await cargar() } // FIX: await
+    } catch (err) {
+      console.error('Error cerrando período:', err)
+    }
     finally { setGuardando(false) }
   }
 
@@ -348,7 +335,6 @@ export default function ModuloPresupuestos() {
               </div>
             </div>
 
-            {/* Montos por categoría */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
                 { key: 'Monto_gastos',      label: 'Gastos',      color: '#f87171' },
@@ -368,7 +354,6 @@ export default function ModuloPresupuestos() {
               </div>
             </div>
 
-            {/* Ingreso estimado vs real */}
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
                 <p className="text-[0.72rem] font-bold uppercase tracking-wider text-zinc-400 mb-1">Ingreso estimado</p>
@@ -513,8 +498,9 @@ export default function ModuloPresupuestos() {
             <h4 className="text-lg font-extrabold text-amber-400 mb-1">📅 Abrir nuevo período</h4>
             <p className="text-xs text-zinc-500 mb-1">Perfil activo: <span className="text-zinc-300 font-semibold">{perfilActivo?.Nombre}</span></p>
             <p className="text-xs text-zinc-500 mb-1">El ingreso estimado se usará para distribuir el presupuesto. Puedes ajustarlo después.</p>
-            <label className={labelCls}>Ingreso estimado *</label>
-            <input className={inputCls} type="number" min="0" step="1000" placeholder="Ej: 3000000"
+            {/* FIX: htmlFor e id */}
+            <label htmlFor="ingreso-abrir" className={labelCls}>Ingreso estimado *</label>
+            <input id="ingreso-abrir" className={inputCls} type="number" min="0" step="1000" placeholder="Ej: 3000000"
               value={ingresoInput} onChange={e => setIngresoInput(e.target.value)} />
             {errorModal && <p className="mt-3 p-[10px_14px] rounded-[10px] bg-red-400/[0.12] border border-red-400/35 text-red-400 text-[0.8rem] font-semibold">{errorModal}</p>}
             <div className="mt-6 flex justify-end gap-2.5">
@@ -535,8 +521,9 @@ export default function ModuloPresupuestos() {
             style={{ background: 'rgba(15,23,42,0.97)' }}>
             <h4 className="text-lg font-extrabold text-amber-400 mb-1">🔧 Ajustar ingreso estimado</h4>
             <p className="text-xs text-zinc-500 mb-1">Esto recalculará los montos de cada categoría automáticamente.</p>
-            <label className={labelCls}>Nuevo ingreso estimado *</label>
-            <input className={inputCls} type="number" min="0" step="1000" placeholder="Ej: 3500000"
+            {/* FIX: htmlFor e id */}
+            <label htmlFor="ingreso-ajustar" className={labelCls}>Nuevo ingreso estimado *</label>
+            <input id="ingreso-ajustar" className={inputCls} type="number" min="0" step="1000" placeholder="Ej: 3500000"
               value={ingresoInput} onChange={e => setIngresoInput(e.target.value)} />
             {errorModal && <p className="mt-3 p-[10px_14px] rounded-[10px] bg-red-400/[0.12] border border-red-400/35 text-red-400 text-[0.8rem] font-semibold">{errorModal}</p>}
             <div className="mt-6 flex justify-end gap-2.5">
@@ -586,7 +573,7 @@ export default function ModuloPresupuestos() {
         </div>
       )}
 
-      {/* Modal Cambiar de perfil (cierra período actual + activa otro) */}
+      {/* Modal Cambiar de perfil */}
       {confirmarCambio && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
           <div className="w-full max-w-[420px] rounded-[20px] p-7 border border-amber-400/25 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
@@ -594,8 +581,8 @@ export default function ModuloPresupuestos() {
             <h4 className="text-lg font-extrabold text-amber-400 mb-2">🔁 ¿Cambiar de perfil?</h4>
             <p className="text-sm text-zinc-400">
               Tienes un período activo en <strong className="text-zinc-200">{perfilActivo?.Nombre}</strong>.
-              Para activar este otro perfil, primero hay que <strong className="text-zinc-200">cerrar el período actual</strong>
-              {' '}. Después podrás abrir uno nuevo con el perfil elegido.
+              Para activar este otro perfil, primero hay que <strong className="text-zinc-200">cerrar el período actual</strong>.
+              Después podrás abrir uno nuevo con el perfil elegido.
             </p>
             <div className="mt-6 flex justify-end gap-2.5">
               <button onClick={() => setConfirmarCambio(null)} disabled={cambiandoPerfil}
