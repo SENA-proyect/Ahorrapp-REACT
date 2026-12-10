@@ -38,6 +38,7 @@ const ORIGENES_CORS = [
     "https://manuel-4zg4.onrender.com", //Ruta para entorno de pruebas de MANUEL
     "https://david-ekcn.onrender.com", //Ruta para entorno de pruebas de DAVID
     "https://ahorrapp-react.onrender.com", //Ruta para entorno de pruebas de JUAN
+    "https://magenta-nougat-379e2a.netlify.app",
 
 ];
 
