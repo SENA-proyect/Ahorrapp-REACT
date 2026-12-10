@@ -35,6 +35,7 @@ const ORIGENES_CORS = [
     "http://127.0.0.1:5173",
     "http://52.45.67.160",
     "http://52.206.183.51",
+    "https://proyecto-ahorrapp.duckdns.org",
     "https://ahorrapp-react-pkj9.onrender.com", //Ruta general del proyecto
     "https://manuel-4zg4.onrender.com", //Ruta para entorno de pruebas de MANUEL
     "https://david-ekcn.onrender.com", //Ruta para entorno de pruebas de DAVID
