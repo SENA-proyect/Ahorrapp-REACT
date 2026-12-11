@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { getCategorias, getDependientes } from '../services/api'
+import { API_URL, getCategorias, getDependientes } from '../services/api'
 import { useToast } from '../context/ToastContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import {
@@ -8,7 +8,7 @@ import {
 } from '../utils/validaciones'
 
 // const API = 'http://localhost:3000/api/movimientos'
-const API = 'https://ahorrapp-react.onrender.com/api/movimientos'
+const API = `${API_URL}/movimientos`
 
 const CONFIG = {
   Ingreso:    { tipo_flujo: 'Entrada', label: 'Ingreso',    emoji: '💰', color: 'emerald' },

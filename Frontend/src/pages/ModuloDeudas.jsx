@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getCategorias, abonarDeuda } from '../services/api'
+import { API_URL, getCategorias, abonarDeuda } from '../services/api'
 import ModalNuevoMovimiento from '../components/Modalnuevomovimiento'
 import HeaderModulos from '../components/HeaderModulos'
 import { useToast } from '../context/ToastContext'
@@ -8,7 +8,7 @@ import { useNotificaciones } from '../context/NotificacionesContext'
 import { validarMonto, validarLongitud, validarCuotas, primerError, LIMITES } from '../utils/validaciones'
 
 // const API = 'http://localhost:3000/api/movimientos'
-const API = 'https://ahorrapp-react.onrender.com/api/movimientos'
+const API = `${API_URL}/movimientos`
 
 const fmt = (n) => `$${Math.round(Number(n)).toLocaleString('es-CO', { maximumFractionDigits: 0 })}`
 const fmtFecha = (f) => {
