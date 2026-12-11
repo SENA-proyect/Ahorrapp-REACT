@@ -113,6 +113,6 @@ if (require.main === module) {
     let closing = false;
     const stop = async () => { if (closing) return; closing = true; await test.close(); process.exit(0); };
     for (const signal of ['SIGINT','SIGTERM']) process.on(signal, stop);
-    process.stdin.on('data', chunk => { if (chunk.toString().trim() === 'stop') stop(); });
+    process.stdin.on('data', chunk => { if (chunk.toString().trim() === 'stop') void stop(); });
   }).catch(error => { console.error(error.message); process.exit(1); });
 }

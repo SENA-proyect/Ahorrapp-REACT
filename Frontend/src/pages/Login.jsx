@@ -4,7 +4,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import { loginUser, loginWithGoogle } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[^\s@.]{2,}$/;
 const NAME_REGEX = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]{2,50}$/;
 
 const isValidEmail = (value) => EMAIL_REGEX.test(value.trim());
