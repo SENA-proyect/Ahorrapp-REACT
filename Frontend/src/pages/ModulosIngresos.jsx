@@ -1,25 +1,13 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ModalNuevoMovimiento from '../components/Modalnuevomovimiento'
+import ModalEliminar from '../components/ModalEliminar'
 import { getCategorias } from '../services/api'
 import HeaderModulos from '../components/HeaderModulos'
 import { useToast } from '../context/ToastContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import { validarMonto, validarLongitud, validarNoFutura, primerError, LIMITES, hoyISO } from '../utils/validaciones'
-
-// const API = 'http://localhost:3000/api/movimientos'
-const API = 'https://ahorrapp-react.onrender.com/api/movimientos'
-
-const fmt    = (n)   => `$${Number(n).toLocaleString('es-CO')}`
-const fmtFecha = (f) => {
-  if (!f) return '—'
-  const [y, m, d] = f.slice(0, 10).split('-')
-  return `${d}/${m}/${y}`
-}
-
-const inputCls = 'mt-1.5 w-full rounded-xl border border-white/15 bg-white/[0.07] px-3.5 py-2.5 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-red-400/60 focus:ring-2 focus:ring-red-400/20'
-const selectCls = inputCls 
-const labelCls = 'mt-3.5 block text-[0.72rem] font-bold uppercase tracking-[0.06em] text-zinc-400'
+import { API, fmt, fmtFecha, inputCls, selectCls, labelCls } from '../utils/formato'
 
 export default function ModuloIngresos() {
   const navigate  = useNavigate()
@@ -244,21 +232,21 @@ export default function ModuloIngresos() {
             <input id="edit-fuente" className={inputCls} type="text" name="fuente" maxLength={LIMITES.fuente} placeholder="Ej: Salario, Freelance..." value={modalEditar.fuente} onChange={handleChange} />
 
             <label htmlFor="edit-categoria" className={labelCls}>Categoría</label>
-              <select
-                  id="edit-categoria"
-                  className={selectCls}
-                  style={{ colorScheme: 'dark' }}
-                  name="id_categoria"
-                  value={modalEditar.id_categoria}
-                  onChange={handleChange}
-              >
-            <option value="" style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>Sin categoría</option>
-                {categorias.filter(c => c.activa == 1).map(c => (
-            <option key={c.id} value={c.id} style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>
-            {c.nombre}
-            </option>
-                    ))}
-              </select>
+            <select
+              id="edit-categoria"
+              className={selectCls}
+              style={{ colorScheme: 'dark' }}
+              name="id_categoria"
+              value={modalEditar.id_categoria}
+              onChange={handleChange}
+            >
+              <option value="" style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>Sin categoría</option>
+              {categorias.filter(c => c.activa == 1).map(c => (
+                <option key={c.id} value={c.id} style={{ backgroundColor: '#1f2937', color: '#f4f4f5' }}>
+                  {c.nombre}
+                </option>
+              ))}
+            </select>
 
             <label htmlFor="edit-descripcion" className={labelCls}>Descripción</label>
             <input id="edit-descripcion" className={inputCls} type="text" name="descripcion" maxLength={LIMITES.descripcion} placeholder="Descripción opcional" value={modalEditar.descripcion} onChange={handleChange} />
@@ -281,20 +269,12 @@ export default function ModuloIngresos() {
 
       {/* Modal Eliminar */}
       {confirmarId && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
-          <div className="w-full max-w-[380px] rounded-[20px] p-7 border border-red-400/25 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
-            style={{ background: 'rgba(15,23,42,0.95)' }}>
-            <h4 className="text-lg font-extrabold text-red-400 mb-2">🗑️ ¿Eliminar ingreso?</h4>
-            <p className="text-sm text-zinc-400">Esta acción no se puede deshacer.</p>
-            <div className="mt-6 flex justify-end gap-2.5">
-              <button onClick={() => setConfirmarId(null)} className="px-5 py-2.5 rounded-[10px] text-sm font-bold bg-transparent text-zinc-400 border border-white/[0.15] hover:bg-white/[0.07] transition-colors">Cancelar</button>
-              <button onClick={eliminar} disabled={eliminando} className="px-5 py-2.5 rounded-[10px] text-sm font-bold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-                style={{ background: eliminando ? 'rgba(248,113,113,0.4)' : 'linear-gradient(135deg, #f87171, #ef4444)' }}>
-                {eliminando ? 'Eliminando...' : 'Eliminar'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ModalEliminar
+          titulo="¿Eliminar ingreso?"
+          cargando={eliminando}
+          onCancelar={() => setConfirmarId(null)}
+          onConfirmar={eliminar}
+        />
       )}
 
       {modalNuevo && (
