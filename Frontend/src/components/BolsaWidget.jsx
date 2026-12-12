@@ -113,13 +113,10 @@ export default function BolsaWidget() {
   // ─────────────────────────────────────────────────────────
   useEffect(() => {
     setCargando(true)
-
-    fetchAcciones(acciones).finally(() => {
-      setCargando(false)
-    })
+    void fetchAcciones(acciones).finally(() => setCargando(false))
 
     const intervalo = setInterval(() => {
-      fetchAcciones(acciones)
+      void fetchAcciones(acciones)
     }, 5 * 60 * 1000)
 
     return () => clearInterval(intervalo)
@@ -269,7 +266,7 @@ export default function BolsaWidget() {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') agregarAccion()
+            if (e.key === 'Enter') { void agregarAccion() }
           }}
           placeholder="Agregar símbolo (AAPL, TSLA, NVDA...)"
           className="min-h-11 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/10"
@@ -277,7 +274,7 @@ export default function BolsaWidget() {
 
         <button
           type="button"
-          onClick={agregarAccion}
+          onClick={() => { void agregarAccion() }}
           disabled={!busqueda.trim()}
           className="min-h-11 rounded-xl bg-cyan-400 px-5 text-sm font-black text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
         >

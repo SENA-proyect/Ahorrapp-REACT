@@ -1,4 +1,3 @@
-// routes/noticias.js
 const express = require("express");
 const router = express.Router();
 const { verifyToken } = require("../middlewares/authMiddleware");
@@ -6,11 +5,9 @@ const { verifyToken } = require("../middlewares/authMiddleware");
 const NEWS_API_KEY = process.env.NEWS_API_KEY;
 const NEWS_API_URL = "https://newsapi.org/v2/everything";
 
-// GET /api/noticias?categoria=economia&pagina=1
 router.get("/", verifyToken, async (req, res) => {
   const { categoria = "economia finanzas", pagina = 1 } = req.query;
 
-  // Mapeo de categorías a queries de búsqueda (puedes expandir)
   const queries = {
     economia: "economía inflación PIB Colombia",
     finanzas: "finanzas personales ahorro inversión",
@@ -34,16 +31,16 @@ router.get("/", verifyToken, async (req, res) => {
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("NewsAPI error:", errorData);
+      const mensajeSeguro = String(errorData?.message ?? '').replace(/[\r\n]/g, ' ');
+      console.error("NewsAPI error:", mensajeSeguro);
       return res.status(response.status).json({
         error: "Error al obtener noticias",
-        detalle: errorData.message,
+        detalle: mensajeSeguro,
       });
     }
-
+    
     const data = await response.json();
 
-    // Filtrar artículos sin imagen o con fuente "[Removed]"
     const articulosFiltrados = data.articles
       .filter(
         (a) =>
@@ -64,7 +61,7 @@ router.get("/", verifyToken, async (req, res) => {
 
     res.json({
       total: data.totalResults,
-      pagina: parseInt(pagina),
+      pagina: Number.parseInt(pagina, 10), // CORRECCIÓN
       articulos: articulosFiltrados,
     });
   } catch (error) {

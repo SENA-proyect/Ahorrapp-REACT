@@ -8,7 +8,7 @@ export default function OlvidarContra() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isValid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email);
 
   const handleSubmit = async () => {
     if (!isValid || loading) return;

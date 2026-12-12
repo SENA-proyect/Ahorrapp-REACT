@@ -69,7 +69,7 @@ const revisarDeudasPorVencer = async () => {
 const iniciarVencimientosJob = () => {
   cron.schedule("0 6 * * *", () => {
     console.log("[vencimientosJob] Ejecutando revisión diaria de vencimientos...");
-    revisarDeudasPorVencer();
+    revisarDeudasPorVencer().catch(err => console.error("[vencimientosJob] Error en cron:", err.message));
   });
 
   console.log("[vencimientosJob] Cron de vencimientos registrado (06:00 diario).");

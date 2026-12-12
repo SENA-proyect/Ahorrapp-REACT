@@ -2,8 +2,6 @@ import { useState, useEffect } from 'react'
 import HeaderModulos from '../components/HeaderModulos'
 import { useToast } from '../context/ToastContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
-// activar SOLO si se utilizan mas adelante
-// import { useNavigate, useLocation } from 'react-router-dom'
 
 import {
   getCategorias,
@@ -20,7 +18,6 @@ import {
 } from '../services/api'
 
 
-// Límites de validación para los campos del formulario de categorías.
 const NOMBRE_MAX_LENGTH = 50
 const NOMBRE_MIN_LENGTH = 2
 const DESCRIPCION_MAX_LENGTH = 200
@@ -33,10 +30,6 @@ try {
 }
 
 export default function ModuloCategorias() {
-
-  // activas SOLO si se usan mas adelante
-  // const navigate = useNavigate()
-  // const location = useLocation()
   const { mostrarToast } = useToast()
   const { revisarAhora } = useNotificaciones()
 
@@ -46,55 +39,43 @@ export default function ModuloCategorias() {
   const [categoriaEdit, setCategoriaEdit] = useState(null)
   const [formNombre, setFormNombre] = useState('')
   const [formDesc, setFormDesc] = useState('')
-  // evita doble envío del formulario (doble clic / doble submit)
   const [guardando, setGuardando] = useState(false)
-// agregado pero no revizado, verificar funcionalidad
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // desactivado con el fin de realizar pruebas
-  // useEffect(() => {
-  //   getCategorias()
-  //     .then(data => {
-  //       if (Array.isArray(data)) setCategorias(data)
-  //     })
-  //     .catch(() => {})
-  // }, [])
-
-  // remplaza la funcion anteriormente comentada, en caso de error realizar pruebas
   useEffect(() => {
-  Promise.all([
-    getGastosPorCategoria(),
-    getIngresosPorCategoria(),
-    getAhorrosPorCategoria(),
-    getImprevistosPorCategoria(),
-    getDeudasPorCategoria(),
-  ])
-    .then(([gastos, ingresos, ahorros, imprevistos, deudas]) => {
-      if (!Array.isArray(gastos)) return
+    Promise.all([
+      getGastosPorCategoria(),
+      getIngresosPorCategoria(),
+      getAhorrosPorCategoria(),
+      getImprevistosPorCategoria(),
+      getDeudasPorCategoria(),
+    ])
+      .then(([gastos, ingresos, ahorros, imprevistos, deudas]) => {
+        if (!Array.isArray(gastos)) return
 
-      const combinadas = gastos.map(cat => {
-        const ing = ingresos.find(c => c.id === cat.id)
-        const aho = ahorros.find(c => c.id === cat.id)
-        const imp = imprevistos.find(c => c.id === cat.id)
-        const deu = deudas.find(c => c.id === cat.id)
+        const combinadas = gastos.map(cat => {
+          const ing = ingresos.find(c => c.id === cat.id)
+          const aho = ahorros.find(c => c.id === cat.id)
+          const imp = imprevistos.find(c => c.id === cat.id)
+          const deu = deudas.find(c => c.id === cat.id)
 
-        return {
-          ...cat,
-          total_movimientos:
-            Number(cat.total_gastos || 0) +
-            Number(ing?.total_ingresos || 0) +
-            Number(aho?.total_ahorros || 0) +
-            Number(imp?.total_imprevistos || 0) +
-            Number(deu?.total_deudas || 0),
-        }
+          return {
+            ...cat,
+            total_movimientos:
+              Number(cat.total_gastos || 0) +
+              Number(ing?.total_ingresos || 0) +
+              Number(aho?.total_ahorros || 0) +
+              Number(imp?.total_imprevistos || 0) +
+              Number(deu?.total_deudas || 0),
+          }
+        })
+
+        setCategorias(combinadas)
       })
-
-      setCategorias(combinadas)
-    })
-    .catch(error => {
-      console.error('Error al cargar categorías combinadas:', error)
-    })
-}, [])
+      .catch(error => {
+        console.error('Error al cargar categorías combinadas:', error)
+      })
+  }, [])
 
   const activas = categorias.filter(c => c.activa == 1 || c.activa === true)
   const inactivas = categorias.filter(c => c.activa == 0 || c.activa === false)
@@ -118,7 +99,7 @@ export default function ModuloCategorias() {
       c => c.nombre.trim().toLowerCase() === nombre.toLowerCase()
     )
     if (yaExiste) return alert('Ya existe una categoría con ese nombre (si esta deshabilitada considera habilitarla)')    
-    if (guardando) return // evita doble envío si ya hay una petición en curso
+    if (guardando) return
 
     setGuardando(true)
     try {
@@ -174,7 +155,7 @@ export default function ModuloCategorias() {
       c => c.id !== categoriaEdit.id && c.nombre.trim().toLowerCase() === nombre.toLowerCase()
     )
     if (yaExiste) return alert('Ya existe una categoría con ese nombre (activa o deshabilitada)')
-    if (guardando) return // evita doble envío si ya hay una petición en curso
+    if (guardando) return
 
     setGuardando(true)
     try {
@@ -279,7 +260,6 @@ export default function ModuloCategorias() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden text-white [background:radial-gradient(ellipse_at_30%_20%,#1e3a5f_10%,#0f172a_60%,#1a0f2e_100%)]">
-      {/* HEADER */}
       <HeaderModulos section="Categorías" />
 
       <hr className="my-1 h-px border-0 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
@@ -332,7 +312,6 @@ export default function ModuloCategorias() {
                             {cat.descripcion || 'Sin descripción'}
                           </p>
 
-                          {/* funcion nueva agregada, realizar pruebasy solo es valida si anteriormente se definio el useEffect "total_movimientos" */}
                           <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs">
                             <p className="text-zinc-500">Total movimientos</p>
                             <p className="font-bold text-amber-300">
@@ -371,7 +350,6 @@ export default function ModuloCategorias() {
                   ))}
                 </div>
 
-                {/* TABLA DESKTOP */}
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[760px] border-collapse text-left">
                     <thead>
@@ -437,20 +415,20 @@ export default function ModuloCategorias() {
                     <article key={cat.id} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                       <p className="text-sm font-bold text-zinc-500 line-through">{cat.nombre}</p>
                       <p className="mt-1 text-sm text-zinc-600">{cat.descripcion || 'Sin descripción'}</p>
-                      <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => handleHabilitar(cat.id)}
-                        className="rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-1.5 text-xs font-bold text-emerald-400"
-                      >
-                        Habilitar
-                      </button>
-                      <button
-                        onClick={() => handleEliminar(cat.id)}
-                        className="ml-2 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-1.5 text-xs font-bold text-red-400"
-                      >
-                        Eliminar
-                      </button>
-                    </td>
+                      <div className="mt-4 flex gap-2">
+                        <button
+                          onClick={() => handleHabilitar(cat.id)}
+                          className="flex-1 rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-1.5 text-xs font-bold text-emerald-400"
+                        >
+                          Habilitar
+                        </button>
+                        <button
+                          onClick={() => handleEliminar(cat.id)}
+                          className="flex-1 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-1.5 text-xs font-bold text-red-400"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -496,8 +474,9 @@ export default function ModuloCategorias() {
           <div className="w-full max-w-[420px] rounded-2xl border border-white/10 bg-slate-950/95 p-6 shadow-2xl sm:p-7">
             <h4 className="text-lg font-extrabold text-amber-400">🧩 Nueva Categoría</h4>
 
-            <label className={labelClass}>Nombre *</label>
+            <label htmlFor="nueva-cat-nombre" className={labelClass}>Nombre *</label>
             <input
+              id="nueva-cat-nombre"
               className={inputClass}
               type="text"
               placeholder="Ej: Ropa, Mascotas..."
@@ -509,8 +488,9 @@ export default function ModuloCategorias() {
               disabled={guardando}
             />
 
-            <label className={labelClass}>Descripción</label>
+            <label htmlFor="nueva-cat-desc" className={labelClass}>Descripción</label>
             <input
+              id="nueva-cat-desc"
               className={inputClass}
               type="text"
               placeholder="Descripción opcional"
@@ -545,8 +525,9 @@ export default function ModuloCategorias() {
           <div className="w-full max-w-[420px] rounded-2xl border border-white/10 bg-slate-950/95 p-6 shadow-2xl sm:p-7">
             <h4 className="text-lg font-extrabold text-amber-400">✏️ Editar Categoría</h4>
 
-            <label className={labelClass}>Nombre *</label>
+            <label htmlFor="edit-cat-nombre" className={labelClass}>Nombre *</label>
             <input
+              id="edit-cat-nombre"
               className={inputClass}
               type="text"
               value={categoriaEdit.nombre}
@@ -557,8 +538,9 @@ export default function ModuloCategorias() {
               disabled={guardando}
             />
 
-            <label className={labelClass}>Descripción</label>
+            <label htmlFor="edit-cat-desc" className={labelClass}>Descripción</label>
             <input
+              id="edit-cat-desc"
               className={inputClass}
               type="text"
               value={categoriaEdit.descripcion || ''}

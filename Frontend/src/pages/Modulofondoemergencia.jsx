@@ -24,13 +24,12 @@ const labelCls = 'mt-3.5 block text-[0.72rem] font-bold uppercase tracking-[0.06
 export default function ModuloFondoEmergencia() {
   const { mostrarToast } = useToast()
 
-  const [fondo, setFondo] = useState(null)       // null = todavía no se sabe / no existe
+  const [fondo, setFondo] = useState(null)
   const [movimientos, setMovimientos] = useState([])
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [errorModal, setErrorModal] = useState(null)
 
-  // Modales
   const [modalCrear, setModalCrear] = useState(false)
   const [modalMeta, setModalMeta] = useState(false)
   const [modalAporte, setModalAporte] = useState(false)
@@ -57,13 +56,15 @@ export default function ModuloFondoEmergencia() {
     }
   }
 
-  useEffect(() => { cargar() }, [])
+  useEffect(() => {
+    void cargar()
+  }, [])
 
   const abrirModal = (setter) => { setErrorModal(null); setMontoInput(''); setDescInput(''); setter(true) }
   const cerrarModales = () => { setModalCrear(false); setModalMeta(false); setModalAporte(false); setModalRetiro(false); setErrorModal(null) }
 
-  // ── Crear fondo ──
   const handleCrear = async () => {
+    if (guardando) return
     const meta = Number(metaInput)
     const errMeta = validarMonto(metaInput, { nombre: 'La meta', permitirCero: true })
     if (errMeta) return setErrorModal(errMeta)
@@ -73,14 +74,14 @@ export default function ModuloFondoEmergencia() {
       if (data.ok) {
         mostrarToast('Fondo de emergencia creado')
         setModalCrear(false)
-        cargar()
+        await cargar()
       } else setErrorModal(data.mensaje || 'Error al crear el fondo')
     } catch { setErrorModal('Error al conectar con el servidor') }
     finally { setGuardando(false) }
   }
 
-  // ── Editar meta ──
   const handleEditarMeta = async () => {
+    if (guardando) return
     const meta = Number(metaInput)
     const errMeta = validarMonto(metaInput, { nombre: 'La meta', permitirCero: true })
     if (errMeta) return setErrorModal(errMeta)
@@ -90,14 +91,14 @@ export default function ModuloFondoEmergencia() {
       if (data.ok) {
         mostrarToast('Meta actualizada')
         setModalMeta(false)
-        cargar()
+        await cargar()
       } else setErrorModal(data.mensaje || 'Error al actualizar la meta')
     } catch { setErrorModal('Error al conectar con el servidor') }
     finally { setGuardando(false) }
   }
 
-  // ── Aportar ──
   const handleAporte = async () => {
+    if (guardando) return
     const monto = Number(montoInput)
     const errAporte = primerError(
       validarMonto(montoInput),
@@ -110,14 +111,14 @@ export default function ModuloFondoEmergencia() {
       if (data.ok) {
         mostrarToast('Aporte registrado')
         setModalAporte(false)
-        cargar()
+        await cargar()
       } else setErrorModal(data.mensaje || 'Error al registrar el aporte')
     } catch { setErrorModal('Error al conectar con el servidor') }
     finally { setGuardando(false) }
   }
 
-  // ── Retirar ──
   const handleRetiro = async () => {
+    if (guardando) return
     const monto = Number(montoInput)
     const errRetiro = primerError(
       validarMonto(montoInput),
@@ -131,7 +132,7 @@ export default function ModuloFondoEmergencia() {
       if (data.ok) {
         mostrarToast('Retiro registrado')
         setModalRetiro(false)
-        cargar()
+        await cargar()
       } else setErrorModal(data.mensaje || 'Error al registrar el retiro')
     } catch { setErrorModal('Error al conectar con el servidor') }
     finally { setGuardando(false) }
@@ -154,7 +155,6 @@ export default function ModuloFondoEmergencia() {
           <p className="text-sm text-zinc-400">Cargando...</p>
 
         ) : !fondo ? (
-          // ── Sin fondo configurado todavía ──
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
             <p className="text-4xl mb-3">🛡️</p>
             <h2 className="text-lg font-extrabold text-zinc-100">Todavía no tienes un fondo de emergencia</h2>
@@ -172,7 +172,6 @@ export default function ModuloFondoEmergencia() {
 
         ) : (
           <>
-            {/* ── Resumen ── */}
             <section className="rounded-2xl border border-white/10 p-6"
               style={{ background: 'radial-gradient(ellipse at left, rgba(251,191,36,0.25), rgba(251,191,36,0.03))' }}>
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -214,7 +213,6 @@ export default function ModuloFondoEmergencia() {
               </div>
             </section>
 
-            {/* ── Historial de movimientos ── */}
             <section>
               <p className="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-500">
                 Movimientos ({movimientos.length})
@@ -252,13 +250,12 @@ export default function ModuloFondoEmergencia() {
         )}
       </main>
 
-      {/* ── Modal: Crear fondo ── */}
       {modalCrear && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
           <div className="w-full max-w-[420px] rounded-2xl border border-white/10 bg-slate-950/95 p-6 shadow-2xl sm:p-7">
             <h4 className="text-lg font-extrabold text-amber-400">🛡️ Crear Fondo de Emergencia</h4>
-            <label className={labelCls}>Meta de ahorro *</label>
-            <input className={inputCls} type="number" min="0" step="0.01" placeholder="Ej: 3000000"
+            <label htmlFor="meta-crear" className={labelCls}>Meta de ahorro *</label>
+            <input id="meta-crear" className={inputCls} type="number" min="0" step="0.01" placeholder="Ej: 3000000"
               value={metaInput} onChange={(e) => setMetaInput(e.target.value)} disabled={guardando} />
             {errorModal && <p className="mt-3 text-xs font-semibold text-red-400">{errorModal}</p>}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -275,13 +272,12 @@ export default function ModuloFondoEmergencia() {
         </div>
       )}
 
-      {/* ── Modal: Editar meta ── */}
       {modalMeta && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
           <div className="w-full max-w-[420px] rounded-2xl border border-white/10 bg-slate-950/95 p-6 shadow-2xl sm:p-7">
             <h4 className="text-lg font-extrabold text-amber-400">✏️ Editar meta</h4>
-            <label className={labelCls}>Nueva meta *</label>
-            <input className={inputCls} type="number" min="0" step="0.01"
+            <label htmlFor="meta-editar" className={labelCls}>Nueva meta *</label>
+            <input id="meta-editar" className={inputCls} type="number" min="0" step="0.01"
               value={metaInput} onChange={(e) => setMetaInput(e.target.value)} disabled={guardando} />
             {errorModal && <p className="mt-3 text-xs font-semibold text-red-400">{errorModal}</p>}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -298,16 +294,15 @@ export default function ModuloFondoEmergencia() {
         </div>
       )}
 
-      {/* ── Modal: Aportar ── */}
       {modalAporte && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
           <div className="w-full max-w-[420px] rounded-2xl border border-white/10 bg-slate-950/95 p-6 shadow-2xl sm:p-7">
             <h4 className="text-lg font-extrabold text-emerald-400">+ Registrar aporte</h4>
-            <label className={labelCls}>Monto *</label>
-            <input className={inputCls} type="number" min="0.01" step="0.01" placeholder="Ej: 100000"
+            <label htmlFor="monto-aporte" className={labelCls}>Monto *</label>
+            <input id="monto-aporte" className={inputCls} type="number" min="0.01" step="0.01" placeholder="Ej: 100000"
               value={montoInput} onChange={(e) => setMontoInput(e.target.value)} disabled={guardando} />
-            <label className={labelCls}>Descripción</label>
-            <input className={inputCls} type="text" maxLength={LIMITES.descripcion} placeholder="Opcional"
+            <label htmlFor="desc-aporte" className={labelCls}>Descripción</label>
+            <input id="desc-aporte" className={inputCls} type="text" maxLength={LIMITES.descripcion} placeholder="Opcional"
               value={descInput} onChange={(e) => setDescInput(e.target.value)} disabled={guardando} />
             {errorModal && <p className="mt-3 text-xs font-semibold text-red-400">{errorModal}</p>}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -324,17 +319,16 @@ export default function ModuloFondoEmergencia() {
         </div>
       )}
 
-      {/* ── Modal: Retirar ── */}
       {modalRetiro && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
           <div className="w-full max-w-[420px] rounded-2xl border border-white/10 bg-slate-950/95 p-6 shadow-2xl sm:p-7">
             <h4 className="text-lg font-extrabold text-red-400">− Registrar retiro</h4>
             <p className="mt-1 text-xs text-zinc-500">Saldo disponible: {fmt(saldo)}</p>
-            <label className={labelCls}>Monto *</label>
-            <input className={inputCls} type="number" min="0.01" step="0.01" max={saldo} placeholder="Ej: 50000"
+            <label htmlFor="monto-retiro" className={labelCls}>Monto *</label>
+            <input id="monto-retiro" className={inputCls} type="number" min="0.01" step="0.01" max={saldo} placeholder="Ej: 50000"
               value={montoInput} onChange={(e) => setMontoInput(e.target.value)} disabled={guardando} />
-            <label className={labelCls}>Descripción</label>
-            <input className={inputCls} type="text" maxLength={LIMITES.descripcion} placeholder="Opcional"
+            <label htmlFor="desc-retiro" className={labelCls}>Descripción</label>
+            <input id="desc-retiro" className={inputCls} type="text" maxLength={LIMITES.descripcion} placeholder="Opcional"
               value={descInput} onChange={(e) => setDescInput(e.target.value)} disabled={guardando} />
             {errorModal && <p className="mt-3 text-xs font-semibold text-red-400">{errorModal}</p>}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

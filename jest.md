@@ -1,5 +1,6 @@
 # AhorrApp · Ejecución de pruebas
 
+<<<<<<< HEAD
 Este proyecto tiene dos suites independientes: Jest para el backend y Vitest para la interfaz web. Ejecuta los comandos desde la carpeta indicada; no hay un comando `npm test` en la raíz del repositorio.
 
 ## 1. Requisitos
@@ -97,3 +98,11 @@ Para revisar únicamente las pruebas ubicadas en la raíz del repositorio, desde
 Cada informe de casos, resultados, trazabilidad y limitaciones está en `test/DOCUMENTACION/RFXX.md`.
 
 RF-17 y RF-23 corresponden a funciones móviles y no tienen pruebas de interfaz React en esta rama.
+=======
+en package.json
+agregar el " "test": "jest" " en la parte "scripts"
+
+ejecucion
+BAckend/
+npm test "nombre del archivo"
+>>>>>>> e1f1e252c68ec298e4ab4c0ce541d7a55661cf6c

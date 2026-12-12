@@ -16,10 +16,16 @@ export default function MisMovimientos() {
   const [cargando, setCargando] = useState(true)
 
   useEffect(() => {
-    getMovimientos()
-      .then(setMovimientos)
-      .finally(() => setCargando(false))
-  }, [])
+  let cancelado = false
+  getMovimientos()
+    .then((data) => { if (!cancelado) setMovimientos(data) })
+    .catch((err) => {
+      console.error('Error cargando movimientos:', err)
+    })
+    .finally(() => { if (!cancelado) setCargando(false) })
+
+  return () => { cancelado = true }
+}, [])
 
   return (
     <div>

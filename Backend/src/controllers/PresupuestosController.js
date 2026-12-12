@@ -58,11 +58,11 @@ function calcularMontos(ingresoBase, saldoAnterior, perfil) {
   return {
     Ingreso_estimado: Number(ingresoBase),
     Saldo_anterior: Number(saldoAnterior),
-    Monto_gastos: parseFloat(((total * perfil.Porcentaje_gastos) / 100).toFixed(2)),
-    Monto_deudas: parseFloat(((total * perfil.Porcentaje_deudas) / 100).toFixed(2)),
-    Monto_imprevistos: parseFloat(((total * perfil.Porcentaje_imprevistos) / 100).toFixed(2)),
-    Monto_ahorros: parseFloat(((total * perfil.Porcentaje_ahorros) / 100).toFixed(2)),
-    Monto_emergencia: parseFloat(((total * perfil.Porcentaje_emergencia) / 100).toFixed(2)),
+    Monto_gastos: Number.parseFloat(((total * perfil.Porcentaje_gastos) / 100).toFixed(2)),
+    Monto_deudas: Number.parseFloat(((total * perfil.Porcentaje_deudas) / 100).toFixed(2)),
+    Monto_imprevistos: Number.parseFloat(((total * perfil.Porcentaje_imprevistos) / 100).toFixed(2)),
+    Monto_ahorros: Number.parseFloat(((total * perfil.Porcentaje_ahorros) / 100).toFixed(2)),
+    Monto_emergencia: Number.parseFloat(((total * perfil.Porcentaje_emergencia) / 100).toFixed(2)),
   };
 }
 
@@ -575,9 +575,8 @@ const cerrarPeriodo = async (req, res) => {
 
 //  GET /presupuestos/periodos  (histórico paginado)
 const listarPeriodos = async (req, res) => {
-  const pagina = Math.max(1, parseInt(req.query.pagina) || 1);
-  // Mínimo 1: un límite negativo producía LIMIT negativo → error 500.
-  const limite = Math.min(50, Math.max(1, parseInt(req.query.limite) || 10));
+  const pagina = Math.max(1, Number.parseInt(req.query.pagina) || 1);
+  const limite = Math.min(50, Math.max(1, Number.parseInt(req.query.limite) || 10));
   const offset = (pagina - 1) * limite;
 
   try {

@@ -1,17 +1,12 @@
 const pool = require("../db/connection");
 const { getPeriodoActivo } = require("../service/periodoHelper");
 
-
-// ─────────────────────────────────────────────────────────────
-//  GET /dashboard/resumen
-// ─────────────────────────────────────────────────────────────
 const getResumen = async (req, res) => {
   const ID_usuario = req.usuario.id;
 
   try {
     const periodo = await getPeriodoActivo(ID_usuario);
 
-    // Sin período activo → totales históricos como fallback
     if (!periodo) {
       const { rows: [ing] } = await pool.query(
         `SELECT COALESCE(SUM(i.monto), 0)::float AS total
@@ -46,9 +41,9 @@ const getResumen = async (req, res) => {
       });
     }
 
-    const { Fecha_inicio: fi, Fecha_fin: ff } = periodo;
+    const fi = periodo.Fecha_inicio;
+    const ff = periodo.Fecha_fin;
 
-    // Totales del período activo
     const { rows: [ing] } = await pool.query(
       `SELECT COALESCE(SUM(i.monto), 0)::float AS total
       FROM ingresos i
@@ -98,9 +93,6 @@ const getResumen = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
-//  GET /dashboard/presupuesto-vs-ejecutado
-// ─────────────────────────────────────────────────────────────
 const getPresupuestoVsEjecutado = async (req, res) => {
   const ID_usuario = req.usuario.id;
 
@@ -163,8 +155,9 @@ const getPresupuestoVsEjecutado = async (req, res) => {
       [ID_usuario, fi, ff]
     );
 
+    // CORRECCIÓN: Number.parseFloat en lugar de parseFloat
     const pct = (eje, pre) =>
-      pre > 0 ? parseFloat(((eje / pre) * 100).toFixed(1)) : 0;
+      pre > 0 ? Number.parseFloat(((eje / pre) * 100).toFixed(1)) : 0;
 
     const data = [
       {
@@ -211,14 +204,9 @@ const getPresupuestoVsEjecutado = async (req, res) => {
   }
 };
 
-// ─────────────────────────────────────────────────────────────
-//  GET /dashboard/flujo-semanal
-// ─────────────────────────────────────────────────────────────
 const getFlujoPorSemana = async (req, res) => {
   const ID_usuario = req.usuario.id;
 
-  // Helper: formatea un Date como YYYY-MM-DD usando componentes LOCALES,
-  // evitando el desfase de día que produce toISOString() (que usa UTC).
   const toLocalISODate = (date) => {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -233,26 +221,27 @@ const getFlujoPorSemana = async (req, res) => {
       return res.json({ ok: true, sin_periodo: true, data: [] });
     }
 
+    const MS_DIA = 24 * 60 * 60 * 1000;
     const inicio = new Date(periodo.Fecha_inicio);
     const fin    = new Date(periodo.Fecha_fin);
 
-    // Construir semanas del período
     const semanas = [];
-    let cursor = new Date(inicio);
     let num = 1;
 
-    while (cursor <= fin) {
-      const semInicio = toLocalISODate(cursor);
-      const semFinDate = new Date(cursor);
-      semFinDate.setDate(semFinDate.getDate() + 6);
-      const semFin = toLocalISODate(semFinDate > fin ? fin : semFinDate);
+    // Sin mutación: cada iteración deriva fechas nuevas desde `inicio`
+    for (let offset = 0; offset <= (fin - inicio) / MS_DIA; offset += 7) {
+      const semInicioDate = new Date(inicio.getTime() + offset * MS_DIA);
+      const semFinDateRaw = new Date(inicio.getTime() + (offset + 6) * MS_DIA);
+      const semFinDate    = semFinDateRaw > fin ? fin : semFinDateRaw;
 
-      semanas.push({ label: `Sem ${num}`, inicio: semInicio, fin: semFin });
-      cursor.setDate(cursor.getDate() + 7);
+      semanas.push({
+        label:  `Sem ${num}`,
+        inicio: toLocalISODate(semInicioDate),
+        fin:    toLocalISODate(semFinDate),
+      });
       num++;
     }
 
-    // Consultar ingresos y gastos por semana en paralelo
     const data = await Promise.all(
       semanas.map(async ({ label, inicio: si, fin: sf }) => {
         const { rows: [ing] } = await pool.query(
@@ -296,10 +285,10 @@ const getFlujoPorSemana = async (req, res) => {
         const salidas  = Number(gas.total) + Number(imp.total) + Number(deu.total);
 
         return {
-          semana:   label,
+          semana:  label,
           ingresos,
-          gastos:   salidas,
-          balance:  ingresos - salidas,
+          gastos:  salidas,
+          balance: ingresos - salidas,
         };
       })
     );

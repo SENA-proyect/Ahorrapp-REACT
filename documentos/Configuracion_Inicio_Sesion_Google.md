@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Configuración del inicio de sesión con Google
 
 El inicio de sesión usa Google Identity Services para obtener un ID token. El
@@ -48,3 +49,17 @@ privadas ni incluyas archivos `.env` en Git.
 Si falta la variable del frontend, la pantalla informa que Google no está
 configurado. Si falta la variable del backend, el endpoint devuelve un error de
 configuración en lugar de crear una sesión.
+=======
+BACKEND:
+En el backend ya se encuentran cofiguradas las variables de entorno en render, razon por la cual no tenemos ningun archivo ".env" de manera local
+
+FRONTEND: 
+En el frontend se requiere un archivo .env, configurado de la siguiente manera en la carpeta raiz de frontend
+
+>ruta: frontend/.env
+
+dentro del archivo pondremos la variable de entorno
+VITE_GOOGLE_CLIENT_ID=
+
+con la respectiva clave
+>>>>>>> e1f1e252c68ec298e4ab4c0ce541d7a55661cf6c

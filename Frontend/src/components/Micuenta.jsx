@@ -11,7 +11,6 @@ export default function MiCuenta() {
   const { user, login, logout } = useAuth()
   const navigate = useNavigate()
 
-  // ── Editar perfil ──────────────────────────────────────────
   const [nombre, setNombre] = useState(user?.nombre || '')
   const [apellido, setApellido] = useState(user?.apellido || '')
   const [email, setEmail] = useState(user?.email || '')
@@ -49,7 +48,6 @@ export default function MiCuenta() {
     }
   }
 
-  // ── Cambiar contraseña ─────────────────────────────────────
   const [passwordActual, setPasswordActual] = useState('')
   const [passwordNueva, setPasswordNueva] = useState('')
   const [passwordConfirmar, setPasswordConfirmar] = useState('')
@@ -89,7 +87,6 @@ export default function MiCuenta() {
     }
   }
 
-  // ── Desactivar cuenta ──────────────────────────────────────
   const [desactivando, setDesactivando] = useState(false)
   const [errorDesactivar, setErrorDesactivar] = useState('')
 
@@ -114,7 +111,6 @@ export default function MiCuenta() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Editar datos personales */}
       <div>
         <h3 className="text-lg font-bold text-white mb-1">Mis datos</h3>
         <p className="text-sm text-zinc-400 mb-4">Actualiza tu información personal.</p>
@@ -132,8 +128,9 @@ export default function MiCuenta() {
 
         <form onSubmit={handleGuardarPerfil} className="flex flex-col gap-3 max-w-md">
           <div>
-            <label className="block mb-1 text-xs font-semibold text-zinc-400">Nombre</label>
+            <label htmlFor="mi-nombre" className="block mb-1 text-xs font-semibold text-zinc-400">Nombre</label>
             <input
+              id="mi-nombre"
               type="text"
               value={nombre}
               onChange={(e) => setNombre(limpiarTextoNombre(e.target.value))}
@@ -141,8 +138,9 @@ export default function MiCuenta() {
             />
           </div>
           <div>
-            <label className="block mb-1 text-xs font-semibold text-zinc-400">Apellido</label>
+            <label htmlFor="mi-apellido" className="block mb-1 text-xs font-semibold text-zinc-400">Apellido</label>
             <input
+              id="mi-apellido"
               type="text"
               value={apellido}
               onChange={(e) => setApellido(limpiarTextoNombre(e.target.value))}
@@ -150,8 +148,9 @@ export default function MiCuenta() {
             />
           </div>
           <div>
-            <label className="block mb-1 text-xs font-semibold text-zinc-400">Correo electrónico</label>
+            <label htmlFor="mi-email" className="block mb-1 text-xs font-semibold text-zinc-400">Correo electrónico</label>
             <input
+              id="mi-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -170,7 +169,6 @@ export default function MiCuenta() {
 
       <hr className="border-white/10" />
 
-      {/* Cambiar contraseña */}
       <div>
         <h3 className="text-lg font-bold text-white mb-1">Cambiar contraseña</h3>
         <p className="text-sm text-zinc-400 mb-4">Debes confirmar tu contraseña actual.</p>
@@ -188,8 +186,9 @@ export default function MiCuenta() {
 
         <form onSubmit={handleCambiarPassword} className="flex flex-col gap-3 max-w-md">
           <div>
-            <label className="block mb-1 text-xs font-semibold text-zinc-400">Contraseña actual</label>
+            <label htmlFor="pass-actual" className="block mb-1 text-xs font-semibold text-zinc-400">Contraseña actual</label>
             <input
+              id="pass-actual"
               type="password"
               value={passwordActual}
               onChange={(e) => setPasswordActual(e.target.value)}
@@ -197,8 +196,9 @@ export default function MiCuenta() {
             />
           </div>
           <div>
-            <label className="block mb-1 text-xs font-semibold text-zinc-400">Nueva contraseña</label>
+            <label htmlFor="pass-nueva" className="block mb-1 text-xs font-semibold text-zinc-400">Nueva contraseña</label>
             <input
+              id="pass-nueva"
               type="password"
               value={passwordNueva}
               onChange={(e) => setPasswordNueva(e.target.value)}
@@ -206,8 +206,9 @@ export default function MiCuenta() {
             />
           </div>
           <div>
-            <label className="block mb-1 text-xs font-semibold text-zinc-400">Confirmar nueva contraseña</label>
+            <label htmlFor="pass-confirmar" className="block mb-1 text-xs font-semibold text-zinc-400">Confirmar nueva contraseña</label>
             <input
+              id="pass-confirmar"
               type="password"
               value={passwordConfirmar}
               onChange={(e) => setPasswordConfirmar(e.target.value)}
@@ -226,7 +227,6 @@ export default function MiCuenta() {
 
       <hr className="border-white/10" />
 
-      {/* Desactivar cuenta */}
       <div>
         <h3 className="text-lg font-bold text-red-300 mb-1">Desactivar mi cuenta</h3>
         <p className="text-sm text-zinc-400 mb-4 max-w-md">

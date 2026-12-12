@@ -50,7 +50,7 @@ const eliminarCuentasVencidas = async () => {
 const iniciarEliminacionCuentasJob = () => {
   cron.schedule("0 3 * * *", () => {
     console.log("[eliminacionCuentasJob] Ejecutando revisión diaria de cuentas por eliminar...");
-    eliminarCuentasVencidas();
+    eliminarCuentasVencidas().catch(err => console.error("[eliminacionCuentasJob] Error en cron:", err.message));
   });
 
   console.log("[eliminacionCuentasJob] Cron de eliminación de cuentas registrado (03:00 diario).");

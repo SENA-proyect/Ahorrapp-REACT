@@ -7,16 +7,20 @@ export default function PanelDependientes() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    getDependientes();
-  }, []);
+useEffect(() => {
+  void getDependientes();
+}, []); 
 
   const getDependientes = async () => {
     try {
       const token = localStorage.getItem('token');
 
       // const response = await fetch('http://localhost:3000/api/auth/PanelDependientes', {
+<<<<<<< HEAD
       const response = await fetch ('https://manuel-4zg4.onrender.com/api/auth/PanelDependientes', {  
+=======
+      const response = await fetch ('https://ahorrapp-react.onrender.com/api/auth/PanelDependientes', {  
+>>>>>>> e1f1e252c68ec298e4ab4c0ce541d7a55661cf6c
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,

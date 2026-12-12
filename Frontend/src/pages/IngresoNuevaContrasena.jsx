@@ -14,7 +14,6 @@ export default function RestablecerContra() {
   const location = useLocation();
   const resetToken = location.state?.resetToken;
 
-  // Sin resetToken no hay forma de completar este paso: el usuario debe reiniciar el flujo
   useEffect(() => {
     if (!resetToken) navigate("/OlvidarContrasena", { replace: true });
   }, [resetToken, navigate]);
@@ -47,7 +46,6 @@ export default function RestablecerContra() {
       const mensaje = err.response?.data?.mensaje || "No se pudo actualizar la contraseña";
       setError(mensaje);
 
-      // Si el token expiró o es inválido, no tiene sentido dejar al usuario aquí
       if (err.response?.status === 401) {
         setTimeout(() => navigate("/OlvidarContrasena", { replace: true }), 2000);
       }
@@ -59,14 +57,11 @@ export default function RestablecerContra() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#080b14] relative overflow-hidden px-4">
 
-      {/* Ambient glows */}
       <div className="absolute -top-32 -left-24 w-96 h-96 bg-violet-700/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-20 -right-16 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Card */}
       <div className="relative z-10 w-full max-w-md bg-white/[0.03] border border-white/[0.08] rounded-3xl p-10 backdrop-blur-xl">
 
-        {/* Brand */}
         <div className="flex items-center gap-2 mb-8">
           <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-600 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
             A
@@ -74,15 +69,13 @@ export default function RestablecerContra() {
           <span className="text-white/90 text-sm font-semibold tracking-wide">AhorrApp</span>
         </div>
 
-        {/* Heading */}
         <h1 className="text-white text-3xl font-semibold mb-2">Nueva contraseña</h1>
         <p className="text-white/40 text-sm leading-relaxed mb-8">
           Elige una contraseña segura para proteger tu cuenta.
         </p>
 
-        {/* Nueva contraseña */}
         <div className="mb-3">
-          <label className="block text-white/45 text-[10px] font-medium uppercase tracking-widest mb-2">
+          <label htmlFor="nueva-pass" className="block text-white/45 text-[10px] font-medium uppercase tracking-widest mb-2">
             Nueva contraseña
           </label>
           <div className="relative">
@@ -90,6 +83,7 @@ export default function RestablecerContra() {
               🔒
             </span>
             <input
+              id="nueva-pass"
               type={showNew ? "text" : "password"}
               placeholder="••••••••"
               value={newPass}
@@ -105,7 +99,6 @@ export default function RestablecerContra() {
           </div>
         </div>
 
-        {/* Strength bar */}
         {newPass.length > 0 && (
           <div className="mb-4">
             <div className="flex items-center justify-between mb-1.5">
@@ -120,7 +113,6 @@ export default function RestablecerContra() {
           </div>
         )}
 
-        {/* Rules checklist */}
         {newPass.length > 0 && (
           <div className="flex flex-col gap-1.5 mb-5">
             {rules.map((rule) => (
@@ -142,9 +134,8 @@ export default function RestablecerContra() {
           </div>
         )}
 
-        {/* Confirmar contraseña */}
         <div className="mb-7">
-          <label className="block text-white/45 text-[10px] font-medium uppercase tracking-widest mb-2">
+          <label htmlFor="confirm-pass" className="block text-white/45 text-[10px] font-medium uppercase tracking-widest mb-2">
             Confirmar contraseña
           </label>
           <div className="relative">
@@ -152,6 +143,7 @@ export default function RestablecerContra() {
               🔒
             </span>
             <input
+              id="confirm-pass"
               type={showConfirm ? "text" : "password"}
               placeholder="••••••••"
               value={confirmPass}
@@ -177,12 +169,10 @@ export default function RestablecerContra() {
           )}
         </div>
 
-        {/* Error del servidor */}
         {error && (
           <p className="text-red-400 text-xs mb-4">{error}</p>
         )}
 
-        {/* Submit */}
         <button
           onClick={handleSubmit}
           disabled={!canSubmit}
